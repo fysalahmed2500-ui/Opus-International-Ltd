@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAW CHANGAN — Opus SalesPro V9.4 Verified</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --g: #006a4e; --gl: #10b981; --r: #f42a41; --rd: #d11a30;
+      --txt: #0f241d; --mut: #4b635b; --bdr: #d5e5de; --rad: 14px;
+      --card: rgba(255,255,255,0.96); --card2: #f4faf7;
+      --slash-bg: linear-gradient(128deg, rgba(0,106,78,0.09) 0%, #ffffff 30%, #f8fafc 70%, rgba(244,42,65,0.10) 100%);
+      --slash-bar: linear-gradient(115deg, rgba(0,106,78,0.12) 0%, #ffffff 45%, #ffffff 55%, rgba(244,42,65,0.12) 100%);
+      --slash-anim: linear-gradient(115deg, #006a4e 0%, #10b981 28%, #f42a41 52%, #006a4e 76%, #e11d48 100%);
+    }
+    [data-theme="dark"] {
+      --txt: #ecfdf5; --mut: #94a3b8; --bdr: #1e3f35;
+      --card: rgba(15,31,27,0.96); --card2: #142a24;
+      --slash-bg: linear-gradient(128deg, #051410 0%, #091d17 50%, #1d0a10 100%);
+      --slash-bar: linear-gradient(115deg, #082019 0%, #0f2922 50%, #240c13 100%);
+    }
+    @keyframes slashGlide { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
+      background: var(--slash-bg); background-attachment: fixed;
+      color: var(--txt); line-height: 1.5; min-height: 100vh;
+    }
+
+    .wm { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .wm::before {
+      content:''; position:absolute; inset:0; opacity:0.045;
+      background: repeating-linear-gradient(-45deg, #006a4e 0px, #006a4e 2px, transparent 2px, transparent 50px, #f42a41 50px, #f42a41 52px, transparent 52px, transparent 100px);
+    }
+    .wm-mem { position: absolute; right: -20px; bottom: -10px; width: 420px; max-width: 85vw; opacity: 0.045; }
+
+    .shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+    .sidebar {
+      width: 254px; background: var(--slash-bar); color: var(--txt);
+      display: flex; flex-direction: column; padding: 14px; position: sticky; top: 0;
+      height: 100vh; border-right: 2px solid var(--bdr); flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 11px; border-bottom: 2px solid var(--bdr); margin-bottom: 9px; }
+    .flag { width: 38px; height: 25px; background: #006a4e; border: 1.5px solid #fff; border-radius: 5px; position: relative; flex-shrink: 0; }
+    .flag::after { content:''; position:absolute; width:12px; height:12px; background:#f42a41; border-radius:50%; top:50%; left:45%; transform:translate(-50%,-50%); }
+
+    .nav { list-style: none; display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+    .nbtn {
+      width: 100%; padding: 8.5px 11px; border: 1px solid transparent; background: transparent; color: var(--txt);
+      font-size: 12.5px; font-weight: 700; border-radius: 9px; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .nbtn:hover { background: rgba(0,106,78,0.09); }
+    .nbtn.active, .m-nav button.active {
+      background: var(--slash-anim); background-size: 240% 240%; animation: slashGlide 7s ease infinite;
+      color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(0,106,78,0.22);
+    }
+
+    .sticky-head { position: sticky; top: 0; z-index: 40; background: var(--slash-bar); border-bottom: 2px solid var(--bdr); }
+    .topbar { padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .m-nav { display: none; padding: 7px 10px; gap: 6px; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--bdr); }
+    .m-nav button {
+      border: 1px solid var(--bdr); background: var(--card); color: var(--txt);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0;
+    }
+
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .content { padding: 15px; max-width: 1380px; width: 100%; margin: 0 auto; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--bdr); border-radius: var(--rad); padding: 15px;
+      box-shadow: 0 6px 20px rgba(0,60,44,0.05); position: relative; overflow: hidden;
+    }
+    .card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3.5px;
+      background: var(--slash-anim); background-size: 240% 240%; animation: slashGlide 8s ease infinite;
+    }
+
+    .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .g2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .fg { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    .full { grid-column: 1 / -1; }
+
+    .kpi { border-radius: var(--rad); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid var(--bdr); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    .kpi1 { background: linear-gradient(125deg, #ecfdf5, #ffffff 65%, #ffe4e6); }
+    .kpi2 { background: linear-gradient(125deg, #ffe4e6, #ffffff 65%, #ecfdf5); }
+    .kpi3 { background: linear-gradient(125deg, #e0f2fe, #ffffff 65%, #dcfce7); }
+    .kpi4 { background: linear-gradient(125deg, #fef3c7, #ffffff 65%, #ffe4e6); }
+    [data-theme="dark"] .kpi { background: var(--card); }
+    .sval { font-size: 22px; font-weight: 800; color: var(--g); }
+    .kpi2 .sval { color: var(--r); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 13px;
+      border-radius: 9px; border: 1px solid transparent; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      text-decoration: none; font-family: inherit;
+    }
+    .bp { background: var(--g); color: #fff; } .br { background: var(--r); color: #fff; }
+    .bs { background: #059669; color: #fff; } .bo { background: var(--card); border-color: var(--bdr); color: var(--txt); }
+    .bsm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    input, select, textarea {
+      width: 100%; padding: 8.5px 10px; border-radius: 9px; border: 1px solid var(--bdr);
+      background: var(--card); color: var(--txt); font-size: 13px; font-family: inherit; outline: none;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--r); cursor: pointer; }
+    input:focus, select:focus, textarea:focus { border-color: var(--g); }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--mut); margin-bottom: 3px; }
+
+    .showroom-wrap {
+      position: relative; overflow: hidden; border-radius: 16px;
+      background: linear-gradient(120deg, #005a42 0%, #059669 26%, #be123c 50%, #006a4e 75%, #e11d48 100%);
+      background-size: 260% 260%; animation: slashGlide 11s ease infinite;
+      color: #fff; border: 2px solid var(--bdr); box-shadow: 0 12px 28px rgba(0,60,44,0.16); margin-bottom: 14px;
+    }
+    .showroom-top { display: flex; justify-content: space-between; align-items: center; padding: 9px 15px; background: rgba(0,0,0,0.22); border-bottom: 1px solid rgba(255,255,255,0.18); flex-wrap: wrap; gap: 8px; }
+    .slider-track { display: flex; transition: transform 0.65s cubic-bezier(0.22,1,0.36,1); width: 100%; }
+    .slide-card { min-width: 100%; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 18px; padding: 18px 24px; }
+    .slide-img-box { height: 220px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; }
+    .slide-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .slide-arrow { position: absolute; top: 52%; transform: translateY(-50%); background: rgba(0,0,0,0.42); color: #fff; border: 1px solid rgba(255,255,255,0.4); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; z-index: 5; }
+    .slide-arrow.prev { left: 8px; } .slide-arrow.next { right: 8px; }
+    .brand-marquee { background: rgba(0,0,0,0.25); padding: 6px 0; overflow: hidden; white-space: nowrap; }
+    .marquee-inner { display: inline-block; animation: rtlScroll 24s linear infinite; }
+    @keyframes rtlScroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    .brand-pill { display: inline-block; padding: 2px 12px; margin: 0 6px; border-radius: 999px; background: rgba(255,255,255,0.2); font-size: 11.5px; font-weight: 700; }
+
+    .fbar-wrap { margin-bottom: 8px; font-size: 12px; }
+    .fbar-track { height: 18px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--bdr); }
+    .fbar-fill { height: 100%; color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; padding-left: 8px; border-radius: 999px; }
+
+    .ptrack { height: 10px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--bdr); }
+    .pfill { height: 100%; background: var(--slash-anim); background-size: 200% 200%; animation: slashGlide 5s ease infinite; transition: width 0.4s; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(0,106,78,0.12); color: var(--g); }
+    .badge.hot { background: rgba(244,42,65,0.14); color: var(--r); }
+
+    .sec { display: none; } .sec.active { display: block; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8.5px 8px; border-bottom: 1px solid var(--bdr); text-align: left; }
+    th { background: var(--card2); color: var(--mut); }
+
+    .mbd { position: fixed; inset: 0; background: rgba(4,20,15,0.62); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
+    .mbd.open { display: flex; }
+    .mdl { background: var(--card); border: 1px solid var(--bdr); border-top: 4px solid var(--g); border-radius: 15px; max-width: 760px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .mhd { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--bdr); }
+
+    #leafletMap { width: 100%; height: 200px; border-radius: 10px; border: 1px solid var(--bdr); margin: 6px 0; z-index: 1; }
+
+    .paper { background: #fff; color: #111827; padding: 20px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 12.5px; }
+    .paper-hd { display: flex; justify-content: space-between; border-bottom: 3px solid var(--g); padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .paper-ttl { background: #ecfdf5; color: #004d38; border-left: 4px solid #f42a41; padding: 5px 10px; font-weight: 800; margin: 12px 0 8px; }
+    .pgrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    .pbox { border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px; page-break-inside: avoid; }
+    .pbox img { width: 100%; max-height: 170px; object-fit: contain; margin-top: 5px; }
+
+    .ppt { position: fixed; inset: 0; background: #071913; color: #fff; z-index: 200; display: none; flex-direction: column; }
+    .ppt.open { display: flex; }
+    .ppt-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .slide { background: #fff; color: #0f241d; width: 100%; max-width: 960px; min-height: 430px; border-radius: 16px; padding: 26px; border-top: 7px solid var(--g); border-bottom: 5px solid var(--r); display: flex; flex-direction: column; justify-content: space-between; }
+
+    .pin-lock { position: fixed; inset: 0; background: var(--slash-anim); background-size: 200% 200%; animation: slashGlide 8s ease infinite; color: #fff; z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pin-lock.open { display: flex; }
+
+    .toast { position: fixed; bottom: 20px; right: 16px; background: #004d38; color: #fff; border-left: 4px solid var(--r); padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; z-index: 250; display: none; }
+    .toast.show { display: block; }
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body { background: #fff !important; }
+      .shell, .mbd, .wm, .ppt, .toast, .pin-lock { display: none !important; }
+      #printArea { display: block !important; }
+      .paper { border: none; padding: 0; }
+    }
+    @media (max-width: 900px) {
+      .g4, .g3 { grid-template-columns: repeat(2,1fr); }
+      .slide-card { grid-template-columns: 1fr; padding: 15px; }
+      .slide-img-box { height: 180px; }
+    }
+    @media (max-width: 859px) {
+      .sidebar { display: none; }
+      .m-nav { display: flex; }
+      .g4, .g3, .g2, .fg, .pgrid { grid-template-columns: 1fr; }
+      .content { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="pin-lock" id="pinLockScreen">
+  <div class="card" style="max-width:340px; width:100%; text-align:center; background:#fff; color:#0f241d;">
+    <h3 style="color:#006a4e; margin-bottom:6px;">🔐 SalesPro প্রাইভেসি লক</h3>
+    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">৪-ডিজিটের PIN দিয়ে আনলক করুন</p>
+    <input type="password" id="pinUnlockInput" maxlength="4" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:8px; margin-bottom:10px;" />
+    <button class="btn bp" style="width:100%;" onclick="checkPin()">আনলক করুন</button>
+  </div>
+</div>
+
+<div class="wm" aria-hidden="true">
+  <svg class="wm-mem" viewBox="0 0 500 360" fill="none">
+    <polygon points="250,18 220,320 280,320" fill="#006a4e"/>
+    <polygon points="250,55 180,320 220,320" fill="#047857"/>
+    <polygon points="250,55 320,320 280,320" fill="#047857"/>
+    <polygon points="250,105 125,320 180,320" fill="#f42a41"/>
+    <polygon points="250,105 375,320 320,320" fill="#f42a41"/>
+    <polygon points="250,150 75,320 125,320" fill="#006a4e"/>
+    <polygon points="250,150 425,320 375,320" fill="#006a4e"/>
+  </svg>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="flag"></div>
+      <div><div style="font-weight:800; font-size:14px; color:var(--g);">FAW CHANGAN</div><div style="font-size:11px; color:var(--mut);" id="sComp">ওপাস ইন্টারন্যাশনাল</div></div>
+    </div>
+    <ul class="nav" id="deskNav">
+      <li><button class="nbtn active" data-tab="dashboard">🏢 হোম ও শো-রুম</button></li>
+      <li><button class="nbtn" data-tab="target">👋 শুভেচ্ছা ও অটো সেন্ডার</button></li>
+      <li><button class="nbtn" data-tab="emi">🧮 স্মার্ট EMI ও কোটেশন</button></li>
+      <li><button class="nbtn" data-tab="customers">👥 কাস্টমার ও ফোনবুক</button></li>
+      <li><button class="nbtn" data-tab="proofs">🎥 ভিজিট প্রুফ ও ম্যাপ</button></li>
+      <li><button class="nbtn" data-tab="vehicles">🚗 গাড়ি, ব্রোশিউর ও তুলনা</button></li>
+      <li><button class="nbtn" data-tab="ops">🤝 ব্রোকার, বুকিং ও খরচ</button></li>
+      <li><button class="nbtn" data-tab="playbook">🛡️ প্লে-বুক ও প্ল্যান</button></li>
+      <li><button class="nbtn" data-tab="activities">🇨🇳 মিটিং ও উইচ্যাট</button></li>
+      <li><button class="nbtn" data-tab="reports">📑 PDF / Word / PPT</button></li>
+      <li><button class="nbtn" data-tab="settings">⚙️ কার্ড, PIN ও ব্যাকআপ</button></li>
+    </ul>
+    <div style="padding:9px; background:var(--card); border:1px solid var(--bdr); border-radius:10px; font-size:11.5px; margin-top:6px;">
+      <strong id="sName" style="color:var(--g);">ফয়সাল ভূঁইয়া</strong><br>
+      <span id="sRole" style="color:var(--mut);">জুনিয়র সেলস এক্সিকিউটিভ</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="sticky-head">
+      <header class="topbar">
+        <div>
+          <div style="font-weight:800; font-size:15px; color:var(--g);" id="pTitle">হোম ও অফিশিয়াল শো-রুম</div>
+          <div style="font-size:11px; color:var(--mut);" id="tDate"></div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn bs bsm" onclick="goTab('target')">👋 শুভেচ্ছা বার্তা</button>
+          <button class="btn bp bsm" onclick="openExecSummary()">📊 হায়ার ম্যানেজমেন্ট</button>
+          <button class="btn br bsm" onclick="openPPT()">📽 PPT</button>
+          <button class="btn bo bsm" onclick="openMadam()">👩‍💼 ম্যাডাম</button>
+          <button class="btn bo bsm" onclick="toggleDark()">🌗</button>
+        </div>
+      </header>
+
+      <nav class="m-nav" id="mobNav">
+        <button class="active" data-tab="dashboard">🏢 হোম</button>
+        <button data-tab="target">👋 শুভেচ্ছা</button>
+        <button data-tab="emi">🧮 কিস্তি/EMI</button>
+        <button data-tab="customers">👥 কাস্টমার</button>
+        <button data-tab="proofs">🎥 প্রুফ</button>
+        <button data-tab="vehicles">🚗 গাড়ি</button>
+        <button data-tab="ops">🤝 অপারেশন</button>
+        <button data-tab="playbook">🛡️ প্লে-বুক</button>
+        <button data-tab="activities">🇨🇳 উইচ্যাট</button>
+        <button data-tab="reports">📑 PDF/PPT</button>
+        <button data-tab="settings">⚙️ ব্যাকআপ</button>
+      </nav>
+    </div>
+
+    <main class="content">
+      <!-- 1. HOME -->
+      <section id="sec-dashboard" class="sec active">
+        <div id="todayAlertStrip" class="card" style="display:none; margin-bottom:12px; background:linear-gradient(90deg, rgba(244,42,65,0.1), rgba(0,106,78,0.1)); border-color:var(--r); padding:10px 14px;"></div>
+
+        <div class="showroom-wrap">
+          <div class="showroom-top">
+            <div><strong style="font-size:14px;">🚘 FAW CHANGAN — <span id="hComp">ওপাস ইন্টারন্যাশনাল লিমিটেড</span></strong> • <small id="hAddr">হাউস ২৬, রোড ৪, নিকুঞ্জ-১, ঢাকা</small></div>
+            <button class="btn bsm" style="background:#fff; color:#006a4e;" onclick="openVehModal()">+ নতুন গাড়ি</button>
+          </div>
+          <button class="slide-arrow prev" onclick="moveCarSlide(-1)">❮</button>
+          <button class="slide-arrow next" onclick="moveCarSlide(1)">❯</button>
+          <div class="slider-track" id="carSliderTrack"></div>
+          <div class="brand-marquee"><div class="marquee-inner" id="brandMarquee"></div></div>
+        </div>
+
+        <div class="g4" style="margin-bottom:14px;">
+          <div class="kpi kpi1" onclick="goTab('proofs')"><div><div style="font-size:11.5px; color:var(--mut); font-weight:700;">আজকের ভিজিট</div><div class="sval" id="stToday">0</div></div><span style="font-size:25px;">📍</span></div>
+          <div class="kpi kpi2" onclick="goTab('customers')"><div><div style="font-size:11.5px; color:var(--mut); font-weight:700;">হট লিড / মোট</div><div class="sval"><span id="stHot">0</span> <small style="font-size:13px; color:var(--mut);" id="stCust">/ 0</small></div></div><span style="font-size:25px;">🔥</span></div>
+          <div class="kpi kpi3" onclick="openExecSummary()"><div><div style="font-size:11.5px; color:var(--mut); font-weight:700;">উইন রেট ও পাইপলাইন</div><div class="sval" style="font-size:16px; color:#0369a1;" id="stPipeVal">0% • ৳0L</div></div><span style="font-size:25px;">💼</span></div>
+          <div class="kpi kpi4" onclick="goTab('customers')"><div><div style="font-size:11.5px; color:var(--mut); font-weight:700;">বিক্রয় (Goal)</div><div class="sval" style="color:#b45309;"><span id="stWon">0</span>/<span id="stGoal">5</span></div></div><span style="font-size:25px;">🏆</span></div>
+        </div>
+
+        <div class="g2" style="margin-bottom:14px;">
+          <div class="card">
+            <h3 style="font-size:15px; color:var(--g); margin-bottom:10px;">📊 সেলস ফানেল ও মার্কেট হিটম্যাপ</h3>
+            <div id="funnelChartBox"></div>
+            <div id="areaLeaderboard" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--bdr); font-size:12px;"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 style="font-size:15px; color:var(--r);">📍 আজকের ভিজিট ও কাস্টমার</h3>
+              <button class="btn bp bsm" onclick="openProofModal()">+ ভিজিট</button>
+            </div>
+            <div id="demandChartBox" style="margin-bottom:8px;"></div>
+            <div id="todayVisitsBox" style="display:flex; flex-direction:column; gap:7px; font-size:12.5px;"></div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+              <strong style="font-size:14px;">📝 সিইও স্যারের নোট ও প্ল্যান</strong>
+              <button class="btn bo bsm" onclick="goTab('playbook')">বিস্তারিত</button>
+            </div>
+            <div id="dashPlansBox" style="font-size:12.5px; display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:14px;">🎯 মাসিক টার্গেট ও মোট বিক্রি</strong>
+              <button class="btn bo bsm" onclick="editGoal()">টার্গেট</button>
+            </div>
+            <div class="ptrack" style="margin:8px 0;"><div class="pfill" id="goalBar" style="width:0%"></div></div>
+            <div style="font-size:12px; color:var(--mut);" id="dashSalesVolume"></div>
+            <div style="font-size:12px; color:var(--mut);" id="dashUpcomingTD"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. UNIFIED SEQUENTIAL SMART GREETING -->
+      <section id="sec-target" class="sec">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:16px; color:var(--g);">👋 ১-বাই-১ স্মার্ট শুভেচ্ছা ও অফার সেন্ডার</h3>
+              <p style="font-size:12px; color:var(--mut);">কাস্টমার লিস্ট (বা CSV / অ্যাপ থেকে এক্সপোর্ট করা .xls ফাইল) থেকে অল-টিক দিয়ে একজনের পর একজনকে WhatsApp / SMS / Email পাঠান।</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="btn bo bsm" style="margin:0; cursor:pointer;">📂 CSV/Excel লোড<input type="file" accept=".csv,.xls" onchange="importCustExcel(event)" style="display:none;" /></label>
+              <button class="btn bp bsm" onclick="openCustModal()">+ কাস্টমার</button>
+            </div>
+          </div>
+
+          <div class="fg" style="margin-bottom:10px;">
+            <div><label>এলাকা ফিল্টার (খালি = সবাই)</label><input id="tArea" placeholder="যেমন: তেজগাঁও" oninput="renderTargets()" /></div>
+            <div><label>পেশা ফিল্টার (খালি = সব পেশা)</label><select id="tProf" onchange="renderTargets()"><option value="">সব পেশা</option><option>কর্পোরেট</option><option>ট্রাক স্ট্যান্ড</option><option>ব্যবসা</option><option>ট্রাক ড্রাইভার</option><option>ট্রাক মালিক</option><option>ট্রান্সপোর্ট</option></select></div>
+            <div class="full">
+              <label>বার্তা বা প্লে-বুক স্ক্রিপ্ট বাছুন:</label>
+              <select id="tTplSel" onchange="updateBulkCustomMsg()">
+                <option value="greet">👋 সাক্ষাৎকার পরবর্তী শুভেচ্ছা ও পিডিএফ/হোয়াটসঅ্যাপ অনুরোধ</option>
+                <option value="offer">🔥 ১ লক্ষ টাকা ডিসকাউন্ট ও ১৮ মাস ০% সুদ অফার</option>
+                <option value="emi">🧮 ২০% ডাউন পেমেন্ট ও ১২% কিস্তি ফলোআপ</option>
+                <option value="winback">🔄 পুরনো/লস্ট কাস্টমার রিকভারি অফার</option>
+              </select>
+            </div>
+            <div class="full">
+              <label>বার্তা প্রিভিউ ({name} ও {model} অটো বসবে):</label>
+              <textarea id="bulkMsgBox" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px; background:var(--card2); border-radius:10px; border:1px solid var(--bdr); margin-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:7px; margin:0; color:var(--txt); cursor:pointer; font-size:13px;">
+              <input type="checkbox" id="chkAllTarget" onchange="toggleSelectAllTargets(this.checked)" style="width:auto;" /> <b>সবাইকে সিলেক্ট করুন (Select All)</b>
+            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn bs" onclick="startUnifiedQueue()">🚀 ১-বাই-১ স্মার্ট সেন্ডার শুরু (<span id="cntSelected">0</span>)</button>
+              <button class="btn bp bsm" onclick="sendBulkSMS()">📱 Bulk SMS</button>
+              <button class="btn br bsm" onclick="sendBulkEmail()">✉️ Bulk Email</button>
+            </div>
+          </div>
+
+          <div id="smartQueueBox" style="display:none; padding:14px; background:linear-gradient(135deg, rgba(0,106,78,0.12), rgba(244,42,65,0.08)); border:2px solid var(--g); border-radius:12px; margin-bottom:12px;"></div>
+          <div id="targetOutList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+      </section>
+
+      <!-- 3. SMART EMI & QUOTATION -->
+      <section id="sec-emi" class="sec">
+        <div class="g2">
+          <div class="card">
+            <h3 style="font-size:15.5px; color:var(--g); margin-bottom:10px;">🧮 স্মার্ট কিস্তি (EMI), ডাউন পেমেন্ট ও কোটেশন</h3>
+            <div class="fg">
+              <div class="full"><label>গাড়ির মডেল</label><select id="qVehSel" onchange="onEmiVehicleChange()"></select></div>
+              <div class="full"><label>পেমেন্ট মোড</label><select id="qPayMode" onchange="onPayModeChange()"><option value="company12">কোম্পানি কিস্তি (২০% ডাউন পেমেন্ট + ১২% ইন্টারেস্ট)</option><option value="zero18">১৮ মাস বিনা সুদে (0% Interest — 18 Months)</option><option value="cash">নগদ (Cash + ডিসকাউন্ট)</option><option value="semicash">সেমি-ক্যাশ / কাস্টম</option></select></div>
+              <div><label>গাড়ির মূল্য (৳)</label><input type="number" id="qPrice" oninput="calcQuote()" /></div>
+              <div><label>ডিসকাউন্ট (৳)</label><input type="number" id="qDisc" value="0" oninput="calcQuote()" /></div>
+              <div class="full" id="emiSlidersWrap" style="background:var(--card2); padding:10px; border-radius:10px; border:1px solid var(--bdr);">
+                <div style="display:flex; justify-content:space-between; font-size:12px;"><span>ডাউন পেমেন্ট: <strong id="lblDpPct">20%</strong></span><strong id="lblDpTk" style="color:var(--g);">৳ 0</strong></div>
+                <input type="range" id="qDpRange" min="10" max="80" step="5" value="20" oninput="$('qDpPct').value=this.value; calcQuote()" /><input type="hidden" id="qDpPct" value="20" />
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:8px;"><span>মেয়াদ: <strong id="lblMonths">36 মাস</strong></span><span>সুদ: <strong id="lblRate">12%</strong></span></div>
+                <input type="range" id="qMonthRange" min="6" max="60" step="6" value="36" oninput="$('qMonths').value=this.value; calcQuote()" /><input type="hidden" id="qMonths" value="36" />
+                <div style="margin-top:6px; display:flex; gap:8px;"><div style="flex:1;"><label>ইন্টারেস্ট (%)</label><input type="number" step="0.5" id="qRate" value="12" oninput="calcQuote()" /></div><div style="flex:1;"><label>রেজি./অন্যান্য (৳)</label><input type="number" id="qExtra" value="0" oninput="calcQuote()" /></div></div>
+              </div>
+              <div><label>কাস্টমার নাম</label><input id="qCustName" placeholder="মো. রহিম" oninput="calcQuote()" /></div>
+              <div><label>মোবাইল</label><input id="qCustPhone" placeholder="017XXXXXXXX" oninput="calcQuote()" /></div>
+              <div><label>ইমেইল</label><input id="qCustEmail" placeholder="client@gmail.com" oninput="calcQuote()" /></div>
+              <div><label>ঠিকানা</label><input id="qCustAddr" placeholder="তেজগাঁও, ঢাকা" oninput="calcQuote()" /></div>
+            </div>
+            <div style="margin-top:11px; padding:10px; background:rgba(5,150,105,0.08); border:1px solid #10b981; border-radius:10px;">
+              <strong style="font-size:12px; color:#047857;">💡 কাস্টমারের আয়-লাভ হিসাব (ROI):</strong>
+              <div class="fg" style="margin-top:5px;"><div><label>মাসিক আয় (৳)</label><input type="number" id="roiIncome" value="110000" oninput="calcQuote()" /></div><div><label>মাসিক খরচ (৳)</label><input type="number" id="roiExp" value="35000" oninput="calcQuote()" /></div></div>
+              <div id="roiOut" style="font-size:12px; margin-top:5px; font-weight:700;"></div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="background:var(--slash-anim); background-size:200% 200%; animation:slashGlide 8s ease infinite; color:#fff; padding:16px; border-radius:12px; text-align:center;">
+              <div style="font-size:12px; opacity:0.9;">প্রতি মাসের কিস্তি (Monthly EMI)</div>
+              <div style="font-size:32px; font-weight:800;" id="bigEmi">৳ 0</div>
+              <div style="font-size:12px;" id="bigEmiSub"></div>
+            </div>
+            <div id="secretMarginBox" style="padding:9px 12px; background:rgba(244,42,65,0.08); border:1px dashed var(--r); border-radius:9px; font-size:12px;"></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn bs bsm" onclick="shareQuoteWA()">💬 WhatsApp</button>
+              <button class="btn bp bsm" onclick="shareQuoteMail()">✉️ Email</button>
+              <button class="btn br bsm" onclick="printEl('qPaper')">🖨 PDF প্রিন্ট</button>
+              <button class="btn bo bsm" onclick="downloadWord('qPaper','Quotation')">📄 Word</button>
+            </div>
+            <div style="overflow-x:auto;" id="qPaper"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CUSTOMERS & PHONEBOOK -->
+      <section id="sec-customers" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+          <div style="display:flex; gap:7px; flex:1; flex-wrap:wrap;">
+            <input id="cSearch" placeholder="🔍 নাম, মোবাইল, এলাকা, গাড়ি..." oninput="renderCust()" style="max-width:230px;" />
+            <select id="cFilter" onchange="renderCust()" style="max-width:140px;"><option value="">সব স্ট্যাটাস</option><option>New</option><option>Hot</option><option>Warm</option><option>Follow-up</option><option>Closed-Won</option><option>Lost</option></select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn bo bsm" style="margin:0;cursor:pointer;">📂 CSV/Excel আনুন<input type="file" accept=".csv,.xls" onchange="importCustExcel(event)" style="display:none;" /></label>
+            <button class="btn bo bsm" onclick="exportExcel()">📊 Excel ডাউনলোড</button>
+            <button class="btn bp bsm" onclick="openCustModal()">+ নতুন কাস্টমার</button>
+          </div>
+        </div>
+        <div class="card tbl-wrap">
+          <table><thead><tr><th>কাস্টমার ও লিড স্কোর</th><th>যোগাযোগ (কল/WA/ফোনে সেভ)</th><th>গাড়ি ও কাগজপত্র</th><th>স্ট্যাটাস</th><th>ফলোআপ</th><th>অ্যাকশন</th></tr></thead><tbody id="cBody"></tbody></table>
+          <div id="cEmpty" style="text-align:center; padding:26px; color:var(--mut); display:none;">কোনো কাস্টমার নেই। "+ নতুন কাস্টমার" বা "CSV/Excel আনুন" ব্যবহার করুন।</div>
+        </div>
+      </section>
+
+      <!-- 5. PROOFS -->
+      <section id="sec-proofs" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div><strong>🎥 ভিজিট প্রুফ ভল্ট (ছবি, অডিও প্রিভিউ, ভিডিও ও ৩-অপশন ম্যাপ)</strong></div>
+          <div style="display:flex; gap:7px;"><button class="btn br bsm" onclick="openMadam()">👩‍💼 ম্যাডাম শোকেস</button><button class="btn bp bsm" onclick="openProofModal()">+ নতুন প্রুফ</button></div>
+        </div>
+        <div class="g3" id="pGrid"></div>
+        <div id="pEmpty" class="card" style="text-align:center; padding:30px; color:var(--mut); display:none;">কোনো ভিজিট প্রুফ নেই।</div>
+      </section>
+
+      <!-- 6. VEHICLES -->
+      <section id="sec-vehicles" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><input id="vSearch" placeholder="🔍 গাড়ি বা ব্র্যান্ড..." oninput="renderVeh()" style="max-width:220px;" /><button class="btn br bsm" onclick="openCompareModal()">⚖️ ২টি গাড়ি তুলনা</button></div>
+          <button class="btn bp bsm" onclick="openVehModal()">+ নতুন গাড়ি যোগ</button>
+        </div>
+        <div class="g3" id="vGrid"></div>
+      </section>
+
+      <!-- 7. OPERATIONS -->
+      <section id="sec-ops" class="sec">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:15px;">💳 বুকিং মানি ও বাকি টাকা লেজার</h3>
+            <button class="btn bp bsm" onclick="openLedgerModal()">+ বুকিং এন্ট্রি</button>
+          </div>
+          <div id="ledgerList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+        <div class="g2" style="margin-bottom:14px;">
+          <div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="font-size:15px;">🚘 টেস্ট ড্রাইভ শিডিউল</h3><button class="btn bp bsm" onclick="openTDModal()">+ শিডিউল</button></div><div id="tdList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
+          <div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="font-size:15px;">⛽ ফিল্ড খরচ (TA/DA): <span id="totalExp" style="color:var(--r);">৳ 0</span></h3><button class="btn br bsm" onclick="openExpModal()">+ খরচ</button></div><div id="expList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
+        </div>
+        <div class="g2">
+          <div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="font-size:15px;">🤝 ব্রোকার ও মিডিয়া কমিশন</h3><button class="btn br bsm" onclick="openBrokerModal()">+ ব্রোকার</button></div><div id="brokerList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
+          <div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="font-size:15px;">🔧 ফ্রি সার্ভিস ট্র্যাকার</h3><button class="btn bs bsm" onclick="openServiceModal()">+ সার্ভিস</button></div><div id="serviceList" style="display:flex; flex-direction:column; gap:7px;"></div></div>
+        </div>
+      </section>
+
+      <!-- 8. PLAYBOOK & PLANS -->
+      <section id="sec-playbook" class="sec">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div><h3 style="font-size:15.5px;">🛡️ সেলস অবজেকশন প্লে-বুক</h3><small style="color:var(--mut);">যেকোনো উত্তরে "📤 কাস্টমারকে পাঠান" ক্লিক করলেই অটো সেন্ডারে চলে যাবে</small></div>
+            <button class="btn bp bsm" onclick="addPlaybook()">+ নতুন উত্তর</button>
+          </div>
+          <div class="g2" id="playbookGrid"></div>
+        </div>
+        <div class="g3">
+          <div class="card"><h3 style="font-size:14.5px; margin-bottom:7px;">👔 সিইও স্যার / ম্যাডামের নোট</h3><textarea id="ceoNoteInput" rows="5"></textarea><button class="btn br bsm" style="margin-top:7px;" onclick="savePlans()">💾 সেভ</button></div>
+          <div class="card"><h3 style="font-size:14.5px; margin-bottom:7px;">📅 উইকলি সেলস প্ল্যান</h3><textarea id="weeklyPlanInput" rows="5"></textarea><button class="btn bp bsm" style="margin-top:7px;" onclick="savePlans()">💾 সেভ</button></div>
+          <div class="card"><h3 style="font-size:14.5px; margin-bottom:7px;">🗓 ডে-বাই-ডে মিটিং</h3><div style="display:flex; gap:5px; margin-bottom:7px;"><input type="date" id="planDate" style="max-width:130px;" /><input id="planText" placeholder="পরিকল্পনা..." /><button class="btn bp bsm" onclick="addDayPlan()">+</button></div><div id="dayPlansList" style="display:flex; flex-direction:column; gap:5px; max-height:170px; overflow-y:auto;"></div></div>
+        </div>
+      </section>
+
+      <!-- 9. ACTIVITIES & WECHAT -->
+      <section id="sec-activities" class="sec">
+        <div class="g2">
+          <div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>🇨🇳 চায়না উইচ্যাট রিপোর্ট</strong><input type="date" id="wcDate" onchange="genWeChat()" style="width:auto; padding:4px 8px;" /></div><textarea id="wcOut" rows="10" style="font-family:monospace; font-size:12px;"></textarea><button class="btn bp bsm" style="margin-top:8px;" onclick="copyWC()">📋 কপি</button></div>
+          <div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>📍 মিটিং ও উইচ্যাট গ্রুপ লগ</strong><button class="btn bp bsm" onclick="openActModal()">+ এন্ট্রি</button></div><div id="aList" style="display:flex; flex-direction:column; gap:8px; max-height:330px; overflow-y:auto;"></div></div>
+        </div>
+      </section>
+
+      <!-- 10. REPORTS -->
+      <section id="sec-reports" class="sec">
+        <div class="card" style="margin-bottom:12px;">
+          <div class="fg" style="align-items:end;"><div><label>তারিখ</label><input type="date" id="rDate" onchange="buildReport()" /></div><div><label>নোট</label><input id="rNote" placeholder="Daily Sales Report" oninput="buildReport()" /></div></div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:10px;"><button class="btn br bsm" onclick="printEl('rPaper')">🖨 PDF প্রিন্ট</button><button class="btn bp bsm" onclick="downloadWord('rPaper','Sales_Report')">📄 Word (.doc)</button><button class="btn bs bsm" onclick="exportExcel()">📊 Excel (.xls)</button><button class="btn bo bsm" onclick="openPPT()">📽 PPT</button><button class="btn bo bsm" onclick="$('rDate').value=''; buildReport();">সব তারিখ</button></div>
+        </div>
+        <div id="rPaper"></div>
+      </section>
+
+      <!-- 11. SETTINGS -->
+      <section id="sec-settings" class="sec">
+        <div class="g2">
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:10px;">👤 প্রোফাইল, ভিজিটিং কার্ড ও PIN</h3>
+            <div class="fg" style="margin-bottom:10px;">
+              <div><label>নাম</label><input id="pName" /></div><div><label>পদবি</label><input id="pRole" /></div>
+              <div><label>মোবাইল</label><input id="pPhone" /></div><div><label>ইমেইল</label><input id="pEmail" /></div>
+              <div><label>কোম্পানি</label><input id="pComp" /></div><div><label>৪-ডিজিট PIN</label><input type="password" maxlength="4" id="pPin" /></div>
+              <div class="full"><label>ঠিকানা</label><input id="pAddr" /></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn bp bsm" onclick="saveProf()">💾 সেভ</button><button class="btn bo bsm" onclick="openVCard()">🪪 ডিজিটাল ভিজিটিং কার্ড</button></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:10px;">🔐 ব্যাকআপ ও রিস্টোর</h3>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn bs" onclick="exportJSON()">⬇ সম্পূর্ণ ব্যাকআপ (.JSON)</button>
+              <button class="btn bo" onclick="exportExcel()">📊 কাস্টমার Excel (.xls)</button>
+              <label style="margin:0;">রিস্টোর (.json): <input type="file" accept=".json" onchange="importJSON(event)" style="margin-top:4px;" /></label>
+              <button class="btn br bsm" style="align-self:flex-start;" onclick="resetAll()">🗑 ফ্যাক্টরি রিসেট</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mbd" id="mExec"><div class="mdl" style="max-width:820px;">
+  <div class="mhd"><h3>📊 ১-ক্লিক হায়ার ম্যানেজমেন্ট সামারি</h3><button class="btn bo bsm" onclick="closeM('mExec')">✕</button></div>
+  <div id="execSummaryBody"></div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+    <button class="btn br bsm" onclick="printEl('execSummaryBody')">🖨 PDF প্রিন্ট</button>
+    <button class="btn bp bsm" onclick="downloadWord('execSummaryBody','Management_Summary')">📄 Word</button>
+    <button class="btn bs bsm" onclick="shareExecWA()">💬 WhatsApp-এ ম্যাডামকে পাঠান</button>
+  </div>
+</div></div>
+
+<div class="mbd" id="mGreet"><div class="mdl" style="max-width:520px;">
+  <div class="mhd"><h3>👋 কাস্টমারকে শুভেচ্ছা ও অফার বার্তা</h3><button class="btn bo bsm" onclick="closeM('mGreet')">✕</button></div>
+  <input type="hidden" id="grPhone" /><input type="hidden" id="grEmail" />
+  <select id="grType" onchange="updateGreetText()" style="margin-bottom:8px;"><option value="greet">সাক্ষাৎকার পরবর্তী শুভেচ্ছা ও পিডিএফ/হোয়াটসঅ্যাপ</option><option value="offer">১ লক্ষ ডিসকাউন্ট ও ১৮ মাস ০% সুদ</option><option value="emi">২০% ডাউন পেমেন্ট ও ১২% কিস্তি</option></select>
+  <textarea id="grMsg" rows="6" style="margin-bottom:10px;"></textarea>
+  <div style="display:flex; gap:7px; flex-wrap:wrap;"><button class="btn bs" style="flex:1;" onclick="sendGreet('wa')">💬 WhatsApp</button><button class="btn bp" style="flex:1;" onclick="sendGreet('sms')">📱 SMS</button><button class="btn bo" style="flex:1;" onclick="sendGreet('mail')">✉️ Email</button></div>
+</div></div>
+
+<div class="ppt" id="pptBox"><div style="display:flex;justify-content:space-between;padding:10px 18px;background:rgba(0,0,0,0.45);border-bottom:2px solid var(--r);"><div><strong>📽 PPT প্রেজেন্টেশন</strong> <span id="pptCnt" style="font-size:12px;"></span></div><button class="btn br bsm" onclick="$('pptBox').classList.remove('open')">✕ বন্ধ</button></div><div class="ppt-stage" id="pptStage"></div><div style="display:flex;justify-content:center;gap:12px;padding:12px;background:rgba(0,0,0,0.45);"><button class="btn bo" onclick="movePPT(-1)">⬅ আগের</button><button class="btn br" onclick="movePPT(1)">পরবর্তী ➡</button></div></div>
+<div class="mbd" id="m360"><div class="mdl" style="max-width:650px;"><div class="mhd"><h3 id="c360Title">👤 কাস্টমার ৩৬০°</h3><button class="btn bo bsm" onclick="closeM('m360')">✕</button></div><div id="c360Body"></div></div></div>
+<div class="mbd" id="mBroch"><div class="mdl" style="max-width:780px;"><div class="mhd"><h3 id="brTitle">📄 ব্রোশিউর</h3><button class="btn bo bsm" onclick="closeM('mBroch')">✕</button></div><div id="brBody"></div></div></div>
+<div class="mbd" id="mComp"><div class="mdl" style="max-width:780px;"><div class="mhd"><h3>⚖️ ২টি গাড়ির তুলনা</h3><button class="btn bo bsm" onclick="closeM('mComp')">✕</button></div><div class="fg" style="margin-bottom:10px;"><div><label>গাড়ি ১</label><select id="cmpA" onchange="renderCompare()"></select></div><div><label>গাড়ি ২</label><select id="cmpB" onchange="renderCompare()"></select></div></div><div id="cmpTable"></div></div></div>
+<div class="mbd" id="mVCard"><div class="mdl" style="max-width:460px;"><div class="mhd"><h3>🪪 ডিজিটাল ভিজিটিং কার্ড</h3><button class="btn bo bsm" onclick="closeM('mVCard')">✕</button></div><div id="vCardBox"></div></div></div>
+<div id="printArea"></div>
+
+<div class="mbd" id="mCust"><div class="mdl">
+  <div class="mhd"><h3 id="mcTitle">নতুন কাস্টমার</h3><button class="btn bo bsm" onclick="closeM('mCust')">✕</button></div>
+  <input type="hidden" id="cId" />
+  <div class="fg">
+    <div><label>নাম *</label><input id="cName" /></div><div><label>মোবাইল *</label><input id="cPhone" /></div>
+    <div><label>ইমেইল</label><input id="cEmail" /></div>
+    <div><label>পেশা</label><select id="cCompSel" onchange="toggleCustom('cCompSel','cCompCustom')"><option value="">-- বাছাই --</option><option>কর্পোরেট</option><option>ট্রাক স্ট্যান্ড</option><option>ব্যবসা</option><option>ট্রাক ড্রাইভার</option><option>ট্রাক মালিক</option><option>ট্রান্সপোর্ট</option><option value="OTHER">অন্যান্য</option></select><input id="cCompCustom" style="display:none;margin-top:4px;" /></div>
+    <div><label>স্থান / এলাকা</label><input id="cLoc" placeholder="তেজগাঁও / সাভার" /></div>
+    <div><label>গাড়ির মডেল</label><select id="cVehSel" onchange="toggleCustom('cVehSel','cVehCustom')"></select><input id="cVehCustom" style="display:none;margin-top:4px;" /></div>
+    <div><label>বাজেট</label><input id="cBud" /></div>
+    <div><label>স্ট্যাটাস</label><select id="cStat" onchange="$('cLostWrap').style.display=this.value==='Lost'?'block':'none';"><option>New</option><option>Hot</option><option>Warm</option><option>Follow-up</option><option>Closed-Won</option><option>Lost</option></select></div>
+    <div><label>ফলোআপ</label><input type="date" id="cFdate" /></div>
+    <div id="cLostWrap" style="display:none;"><label>না কেনার কারণ</label><select id="cLostReason"><option value="">-- বাছাই --</option><option>দাম বেশি</option><option>অন্য ব্র্যান্ড নিয়েছে</option><option>লোন হয়নি</option><option>পরে নিবে</option></select></div>
+    <div class="full"><label style="display:flex;align-items:center;gap:6px;color:var(--txt);margin:0;"><input type="checkbox" id="cNoWa" style="width:auto;" /> এই নম্বরে WhatsApp নেই (SMS ডিটেক্ট করবে)</label></div>
+    <div class="full" style="background:var(--card2); padding:9px; border-radius:9px; border:1px solid var(--bdr);"><label>📑 লোনের কাগজপত্র:</label><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:12px;" id="cDocsBox"></div></div>
+    <div class="full"><label>আলোচনা</label><textarea id="cNotes" rows="2"></textarea></div>
+  </div>
+  <div style="text-align:right; margin-top:12px;"><button class="btn bp" onclick="saveCust()">💾 সেভ ও শুভেচ্ছা</button></div>
+</div></div>
+
+<div class="mbd" id="mProof"><div class="mdl">
+  <div class="mhd"><h3 id="mProofTitle">🎥 ভিজিট প্রুফ ও কাস্টমার তথ্য</h3><button class="btn bo bsm" onclick="closeM('mProof')">✕</button></div>
+  <input type="hidden" id="prEditId" />
+  <div class="fg">
+    <div><label>নাম *</label><input id="prName" /></div><div><label>মোবাইল *</label><input id="prPhone" /></div>
+    <div><label>পেশা</label><select id="prCompSel" onchange="toggleCustom('prCompSel','prCompCustom')"><option value="">-- বাছাই --</option><option>কর্পোরেট</option><option>ট্রাক স্ট্যান্ড</option><option>ব্যবসা</option><option>ট্রাক ড্রাইভার</option><option>ট্রাক মালিক</option><option>ট্রান্সপোর্ট</option><option value="OTHER">অন্যান্য</option></select><input id="prCompCustom" style="display:none;margin-top:4px;" /></div>
+    <div><label>গাড়ি</label><select id="prVehSel" onchange="toggleCustom('prVehSel','prVehCustom')"></select><input id="prVehCustom" style="display:none;margin-top:4px;" /></div>
+    <div class="full"><label>সময়</label><input type="datetime-local" id="prDT" /></div>
+    <div class="full" style="background:var(--card2); padding:10px; border-radius:10px; border:1px solid var(--bdr);">
+      <label>📍 লোকেশন (১. লাইভ GPS | ২. সার্চ ও ম্যাপ পিন | ৩. ম্যানুয়াল)</label>
+      <div style="display:flex; gap:6px; margin:5px 0; flex-wrap:wrap;"><button type="button" class="btn bp bsm" onclick="getLiveGPS()">১. লাইভ GPS</button><input id="prSearchLoc" placeholder="এলাকা সার্চ" style="flex:1;min-width:150px;" /><button type="button" class="btn br bsm" onclick="searchOSM()">২. খুঁজুন</button></div>
+      <div id="leafletMap"></div>
+      <input id="prLoc" placeholder="৩. স্থান বা ম্যাপ লিংক" /><div id="gpsMsg" style="font-size:11px; color:var(--g); margin-top:3px;">ম্যাপে টাচ করে পিন বসান।</div>
+    </div>
+    <div class="full" style="background:var(--card2); padding:10px; border-radius:10px; border:1px solid var(--bdr);">
+      <label>📸 ছবি, ভিডিও ও অডিও (নিচে প্রিভিউ শুনে নিশ্চিত হোন):</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+        <label class="btn bp bsm" style="margin:0;cursor:pointer;">📷 ছবি<input type="file" accept="image/*" capture="environment" onchange="onProofFile(event)" style="display:none;" /></label>
+        <label class="btn br bsm" style="margin:0;cursor:pointer;">📹 ভিডিও<input type="file" accept="video/*" capture="environment" onchange="onProofFile(event)" style="display:none;" /></label>
+        <label class="btn bo bsm" style="margin:0;cursor:pointer;">🎙 অডিও<input type="file" accept="audio/*" capture onchange="onProofFile(event)" style="display:none;" /></label>
+        <label class="btn bo bsm" style="margin:0;cursor:pointer;">📁 গ্যালারি<input type="file" accept="image/*,video/*,audio/*" onchange="onProofFile(event)" style="display:none;" /></label>
+      </div>
+      <div id="prMediaMsg" style="font-size:11.5px; color:var(--g); margin-top:5px; font-weight:700;"></div>
+      <audio id="prAudioPrev" controls style="display:none; width:100%; margin-top:6px;"></audio>
+    </div>
+    <div class="full"><label>আলোচনা *</label><textarea id="prNotes" rows="2"></textarea></div>
+    <div class="full"><label style="display:flex;align-items:center;gap:6px;color:var(--txt);margin:0;"><input type="checkbox" id="prAutoCust" checked style="width:auto;" /> অটো কাস্টমার লিস্টে সেভ করুন</label></div>
+  </div>
+  <div style="text-align:right; margin-top:12px;"><button class="btn bp" onclick="saveProof()">💾 সেভ</button></div>
+</div></div>
+
+<div class="mbd" id="mMadam"><div class="mdl" style="max-width:800px;"><div class="mhd"><h3>👩‍💼 ম্যাডাম ভেরিফিকেশন শোকেস</h3><button class="btn bo bsm" onclick="closeM('mMadam')">✕</button></div><div id="madamBody" style="display:flex; flex-direction:column; gap:10px;"></div></div></div>
+
+<div class="mbd" id="mVeh"><div class="mdl">
+  <div class="mhd"><h3>🚗 গাড়ি যোগ / এডিট</h3><button class="btn bo bsm" onclick="closeM('mVeh')">✕</button></div>
+  <input type="hidden" id="vEditId" />
+  <div class="fg">
+    <div><label>ব্র্যান্ড *</label><select id="vBrandSel" onchange="onBrandChange()"><option value="FAW">FAW</option><option value="Changan">Changan</option><option value="OTHER">অন্যান্য</option></select><input id="vBrandCustom" style="display:none;margin-top:4px;" /></div>
+    <div><label>মডেল *</label><select id="vModSel" onchange="onModelChange()"></select><input id="vModCustom" style="display:none;margin-top:4px;" /></div>
+    <div><label>ক্যাটাগরি</label><select id="vCatSel"><option>পিকআপ</option><option>ট্রাক</option><option>প্যাসেঞ্জার ভেহিকল</option></select></div>
+    <div><label>ক্যাশ দাম (৳) *</label><input type="number" id="vCashPrice" /></div>
+    <div><label>চাওয়া দাম (৳)</label><input type="number" id="vAskPrice" /></div><div><label>কিস্তি দাম (৳)</label><input type="number" id="vInstPrice" /></div>
+    <div><label>ডিসকাউন্ট (৳)</label><input type="number" id="vDisc" value="0" /></div><div><label>ব্রোকার কমিশন (৳)</label><input type="number" id="vComm" value="0" /></div>
+    <div><label>গাড়ির ছবি</label><input type="file" accept="image/*" onchange="onImgUpload(event,'vImg','vImgMsg')" /><input type="hidden" id="vImg" /><small id="vImgMsg"></small></div>
+    <div><label>ব্রোশিউর ছবি</label><input type="file" accept="image/*" onchange="onImgUpload(event,'vBrochImg','vBrochMsg')" /><input type="hidden" id="vBrochImg" /><small id="vBrochMsg"></small></div>
+    <div class="full"><label>Drive URL</label><input id="vUrl" /></div>
+    <div class="full"><label>স্পেসিফিকেশন</label><textarea id="vSpecs" rows="2"></textarea></div>
+  </div>
+  <div style="text-align:right; margin-top:12px;"><button class="btn bp" onclick="saveVeh()">💾 সেভ</button></div>
+</div></div>
+
+<div class="mbd" id="mLedger"><div class="mdl" style="max-width:480px;"><div class="mhd"><h3>💳 বুকিং ও পেমেন্ট এন্ট্রি</h3><button class="btn bo bsm" onclick="closeM('mLedger')">✕</button></div><div class="fg"><div><label>কাস্টমার *</label><input id="lgCust" /></div><div><label>মডেল</label><input id="lgMod" value="Changan KYC V7" /></div><div><label>মোট চুক্তি মূল্য (৳) *</label><input type="number" id="lgTotal" /></div><div><label>জমা / বুকিং (৳) *</label><input type="number" id="lgPaid" /></div><div class="full"><label>বাকি পরিশোধের তারিখ</label><input type="date" id="lgDue" /></div></div><div style="text-align:right;margin-top:12px;"><button class="btn bp" onclick="saveLedger()">💾 সেভ</button></div></div></div>
+<div class="mbd" id="mTD"><div class="mdl" style="max-width:460px;"><div class="mhd"><h3>🚘 টেস্ট ড্রাইভ</h3><button class="btn bo bsm" onclick="closeM('mTD')">✕</button></div><div class="fg"><div><label>কাস্টমার *</label><input id="tdCust" /></div><div><label>মোবাইল</label><input id="tdPhone" /></div><div><label>মডেল</label><input id="tdMod" value="Changan KYC V7" /></div><div><label>সময়</label><input type="datetime-local" id="tdDT" /></div></div><div style="text-align:right;margin-top:12px;"><button class="btn bp" onclick="saveTD()">💾 সেভ</button></div></div></div>
+<div class="mbd" id="mExp"><div class="mdl" style="max-width:460px;"><div class="mhd"><h3>⛽ ভিজিট খরচ</h3><button class="btn bo bsm" onclick="closeM('mExp')">✕</button></div><div class="fg"><div><label>তারিখ</label><input type="date" id="exDate" /></div><div><label>টাকা (৳) *</label><input type="number" id="exAmt" /></div><div class="full"><label>বিবরণ *</label><input id="exNote" /></div></div><div style="text-align:right;margin-top:12px;"><button class="btn br" onclick="saveExp()">💾 সেভ</button></div></div></div>
+<div class="mbd" id="mBroker"><div class="mdl" style="max-width:480px;"><div class="mhd"><h3>🤝 ব্রোকার যোগ</h3><button class="btn bo bsm" onclick="closeM('mBroker')">✕</button></div><div class="fg"><div><label>নাম *</label><input id="bName" /></div><div><label>মোবাইল *</label><input id="bPhone" /></div><div><label>এলাকা</label><input id="bArea" /></div><div><label>পার্টি</label><input id="bCust" /></div><div><label>কমিশন (৳)</label><input type="number" id="bAmt" value="50000" /></div><div><label>অবস্থা</label><select id="bPaid"><option>বাকি (Pending)</option><option>পরিশোধিত (Paid)</option></select></div></div><div style="text-align:right;margin-top:12px;"><button class="btn bp" onclick="saveBroker()">💾 সেভ</button></div></div></div>
+<div class="mbd" id="mService"><div class="mdl" style="max-width:480px;"><div class="mhd"><h3>🔧 ফ্রি সার্ভিস</h3><button class="btn bo bsm" onclick="closeM('mService')">✕</button></div><div class="fg"><div><label>কাস্টমার *</label><input id="svCust" /></div><div><label>মোবাইল</label><input id="svPhone" /></div><div><label>মডেল</label><input id="svModel" /></div><div><label>ডেলিভারি</label><input type="date" id="svDate" /></div><div class="full"><label>ফ্রি সার্ভিস</label><select id="svTotal"><option value="4">৪টি ফ্রি সার্ভিস</option><option value="6">৬টি ফ্রি সার্ভিস</option></select></div></div><div style="text-align:right;margin-top:12px;"><button class="btn bs" onclick="saveService()">💾 সেভ</button></div></div></div>
+<div class="mbd" id="mAct"><div class="mdl" style="max-width:480px;"><div class="mhd"><h3>📍 মিটিং / উইচ্যাট লগ</h3><button class="btn bo bsm" onclick="closeM('mAct')">✕</button></div><div class="fg"><div><label>ধরন</label><select id="aType"><option>Office Meeting</option><option>Field Visit</option><option>WeChat Group Update</option><option>Delivery</option></select></div><div><label>তারিখ</label><input type="date" id="aDate" /></div><div class="full"><label>বিষয় *</label><input id="aTitle" /></div><div class="full"><label>বিস্তারিত</label><textarea id="aSum" rows="2"></textarea></div></div><div style="text-align:right;margin-top:12px;"><button class="btn bp" onclick="saveAct()">💾 সেভ</button></div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const KEY = 'opus_sales_v94', DBN = 'OpusDB_V94', DBS = 'media';
+  const DOC_NAMES = ['NID', 'ট্রেড লাইসেন্স', 'ব্যাংক স্টেটমেন্ট', 'TIN', 'ছবি', 'গ্যারান্টার NID'];
+  const BRAND_MODELS = { FAW:['Tiger VR 28','Tiger VR 33','Tiger VH 33'], Changan:['Changan Star 1 Ton Pickup','Changan KYC V5','Changan KYC V7'] };
+
+  const defaultVehicles = [
+    { id:'v_star1t', name:'Changan', model:'Star 1 Ton Pickup', cat:'পিকআপ', cashPrice:1400000, askPrice:1400000, instPrice:1550000, disc:0, comm:50000, img:'', brochImg:'', url:'', specs:'1244cc JL473Q Gasoline | 2 Seats | Payload 1080kg | Cargo 2750×1500×370mm | 2Yr/80k KM | 6 Free Services', brochureTable:[['Engine & CC','JL473Q, 4-Cyl Gasoline, 1244 cc (72kw/96hp)'],['Seating','2 Seaters, Single Row, Power Steering'],['Cargo & Payload','2750×1500×370 mm | Payload: 1080 kg'],['Brakes & Tyre','Front Disc / Rear Drum | 175/70R14LT | 45L Tank'],['Warranty','2 Years or 80,000 KM'],['Free Service','6 Free Services (5000 KM Interval, 30k KM or 3 Mo)']] },
+    { id:'v_kycv5', name:'Changan', model:'KYC V5 (11-Seater)', cat:'প্যাসেঞ্জার ভেহিকল', cashPrice:2500000, askPrice:2500000, instPrice:2500000, disc:0, comm:0, img:'', brochImg:'', url:'', specs:'1500cc JL473QH | 11 Seaters | Dual AC | GVW 2450kg | 3Yr/100k KM | 4 Free Services', brochureTable:[['Engine & CC','Changan/JL473QH, 1500 cc (78.5 kw)'],['Seating & AC','11 Seaters | Dual AC | Power Steering'],['Dimensions','4495×1680×1990 mm | Payload: 1055 kg'],['Warranty','3 Years or 100,000 KM'],['Free Service','4 Free Services (2500 KM Interval, 5000 KM or 1 Yr)']] },
+    { id:'v_kycv7', name:'Changan', model:'KYC V7 (14-Seater)', cat:'প্যাসেঞ্জার ভেহিকল', cashPrice:2600000, askPrice:2600000, instPrice:2600000, disc:0, comm:0, img:'', brochImg:'', url:'', specs:'1600cc DAM16KR | 14 Seaters | Dual AC | GVW 2495kg | 3Yr/100k KM | 4 Free Services', brochureTable:[['Engine & CC','DAM16KR, 1600 cc (90 kw, 158 N.M)'],['Seating & AC','14 Seaters | Dual AC | Power Steering'],['Dimensions','4800×1680×1990 mm | Payload: 1035 kg'],['Warranty','3 Years or 100,000 KM'],['Free Service','4 Free Services (2500 KM Interval, 5000 KM or 1 Yr)']] },
+    { id:'v_vr28', name:'FAW', model:'Tiger VR 28', cat:'ট্রাক', cashPrice:2650000, askPrice:2750000, instPrice:2750000, disc:100000, comm:0, img:'', brochImg:'', url:'', specs:'FAW Tiger VR 28 Truck | Asking ৳27.50L (৳1L Cash Discount)' },
+    { id:'v_vr33', name:'FAW', model:'Tiger VR 33', cat:'ট্রাক', cashPrice:2850000, askPrice:2950000, instPrice:2950000, disc:100000, comm:100000, img:'', brochImg:'', url:'', specs:'FAW Tiger VR 33 Heavy Truck | Asking ৳29.50L (৳1L Discount)' },
+    { id:'v_vh33', name:'FAW', model:'Tiger VH 33', cat:'ট্রাক', cashPrice:3650000, askPrice:3750000, instPrice:3750000, disc:100000, comm:100000, img:'', brochImg:'', url:'', specs:'FAW Tiger VH 33 Heavy Truck | Asking ৳37.50L (৳1L Discount)' }
+  ];
+
+  const defaultPlaybook = [
+    { q:'"দাম একটু বেশি মনে হচ্ছে"', a:'স্যার, আমাদের FAW ও Changan গাড়িতে ৩ বছর / ১ লক্ষ কিমি ওয়ারেন্টি, ৪-৬টি ফ্রি সার্ভিস এবং ক্যাশে ১ লক্ষ টাকা পর্যন্ত ডিসকাউন্ট রয়েছে। সাথে ১৮ মাস বিনা সুদে বা ২০% ডাউন পেমেন্টে সহজ কিস্তি তো আছেই!' },
+    { q:'"চায়না গাড়ির পার্টস পাওয়া যাবে তো?"', a:'অবশ্যই! আমাদের দেশব্যাপী বিক্রয়োত্তর সেবা, ২৪/৭ সার্ভিস সাপোর্ট এবং জেনুইন পার্টসের সহজলভ্যতা রয়েছে। প্রধান অফিস নিকুঞ্জ-১, ঢাকায়।' },
+    { q:'"মাসে কিস্তি টেনে লাভ থাকবে তো?"', a:'অবশ্যই স্যার! আমাদের ১ টন পিকআপ বা ১৪ সিট মাইক্রোবাস ভাড়ায় চালালে মাসে প্রায় ১-১.২০ লক্ষ টাকা আয় হয়—কিস্তি ও খরচ বাদ দিয়েও ভালো লাভ হাতে থাকবে।' }
+  ];
+
+  const def = {
+    dark:false, pin:'',
+    profile:{ name:'ফয়সাল ভূঁইয়া', role:'জুনিয়র সেলস এক্সিকিউটিভ', phone:'01738-354466', email:'fawchanganbd@gmail.com', company:'ওপাস ইন্টারন্যাশনাল লিমিটেড (FAW CHANGAN)', address:'হাউস নাম্বার ২৬, রোড নাম্বার ৪, নিকুঞ্জ-১, ঢাকা', goal:5 },
+    plans:{ ceoNote:'', weeklyPlan:'', dayPlans:[] },
+    playbook: defaultPlaybook,
+    customers:[], vehicles:defaultVehicles, activities:[], proofs:[], brokers:[], services:[], testDrives:[], expenses:[], ledger:[]
+  };
+  const cp=o=>JSON.parse(JSON.stringify(o));
+  let st=(()=>{try{const r=localStorage.getItem(KEY)||localStorage.getItem('opus_sales_v93');return r?Object.assign(cp(def),JSON.parse(r)):cp(def);}catch{return cp(def);}})();
+  ['brokers','services','testDrives','expenses','ledger'].forEach(k=>{if(!st[k])st[k]=[];});
+  if(!st.plans)st.plans=cp(def.plans); if(!st.playbook)st.playbook=cp(defaultPlaybook);
+
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}};
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const bdt=n=>'৳ '+Math.round(Number(n)||0).toLocaleString('en-IN');
+  const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);};
+
+  const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=e=>e.target.result.createObjectStore(DBS);r.onsuccess=()=>res(r.result);r.onerror=rej;});
+  const dbPut=async(k,v)=>{try{const d=await openDB();d.transaction(DBS,'readwrite').objectStore(DBS).put(v,k);}catch{}};
+  const dbGet=async k=>{try{const d=await openDB();return await new Promise(r=>{const q=d.transaction(DBS).objectStore(DBS).get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}catch{return null;}};
+  const dbDel=async k=>{try{const d=await openDB();d.transaction(DBS,'readwrite').objectStore(DBS).delete(k);}catch{}};
+
+  function toggleDark(){ st.dark=!st.dark; document.documentElement.setAttribute('data-theme', st.dark?'dark':'light'); save(); }
+  function checkPin(){ if($('pinUnlockInput').value===st.pin)$('pinLockScreen').classList.remove('open'); else alert('ভুল PIN!'); }
+  function toggleCustom(selId,inpId){ $(inpId).style.display=$(selId).value==='OTHER'?'block':'none'; }
+  function getSelVal(selId,inpId){ return $(selId).value==='OTHER'?$(inpId).value.trim():$(selId).value; }
+
+  const titles={dashboard:'হোম ও অফিশিয়াল শো-রুম',target:'১-বাই-১ স্মার্ট শুভেচ্ছা ও অটো সেন্ডার',emi:'স্মার্ট EMI, ROI ও কোটেশন',customers:'কাস্টমার ও ফোনবুক',proofs:'ভিজিট প্রুফ ও ম্যাপ',vehicles:'FAW & Changan গাড়ি ও তুলনা',ops:'বুকিং লেজার, ব্রোকার, টেস্ট ড্রাইভ ও খরচ',playbook:'সেলস প্লে-বুক ও প্ল্যান',activities:'মিটিং ও উইচ্যাট',reports:'PDF / Word / PPT রিপোর্ট',settings:'কার্ড, PIN ও ব্যাকআপ'};
+  function goTab(t){
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
+    const sec=$('sec-'+t); if(sec)sec.classList.add('active');
+    document.querySelectorAll('.nbtn, .m-nav button').forEach(b=>b.classList.toggle('active', b.getAttribute('data-tab')===t));
+    $('pTitle').textContent=titles[t]||'';
+    if(t==='activities')genWeChat();
+    if(t==='emi'){fillEmiVeh();calcQuote();}
+    if(t==='reports')buildReport();
+    if(t==='proofs')renderProofs();
+    if(t==='target')renderTargets();
+    if(t==='playbook'){renderPlaybook();renderPlans();}
+    if(t==='ops'){renderLedger();renderTD();renderExp();renderBrokers();renderServices();}
+  }
+  document.querySelectorAll('#deskNav .nbtn, #mobNav button').forEach(b=>b.addEventListener('click',()=>goTab(b.getAttribute('data-tab'))));
+  const openM=id=>$(id).classList.add('open'), closeM=id=>$(id).classList.remove('open');
+  function fillModelDropdown(selId){ $(selId).innerHTML=`<option value="">-- গাড়ির মডেল --</option>`+st.vehicles.map(v=>`<option value="${esc(v.name+' '+v.model)}">${esc(v.name+' '+v.model)}</option>`).join('')+`<option value="OTHER">অন্যান্য</option>`; }
+
+  /* RFC-4180 SAFE CSV LINE PARSER */
+  function parseCSVLine(line){
+    const res=[]; let cur='', inQ=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(ch==='"'){ if(inQ && line[i+1]==='"'){cur+='"';i++;} else inQ=!inQ; }
+      else if(ch===',' && !inQ){ res.push(cur.trim()); cur=''; }
+      else cur+=ch;
+    }
+    res.push(cur.trim()); return res;
+  }
+
+  function importCustExcel(e){
+    const file=e.target.files[0]; if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const txt=ev.target.result; let added=0;
+      if(txt.includes('<table')||txt.includes('<tr')){
+        const doc=new DOMParser().parseFromString(txt,'text/html');
+        [...doc.querySelectorAll('tr')].slice(1).forEach(tr=>{
+          const cells=[...tr.querySelectorAll('td')].map(td=>td.textContent.trim());
+          if(cells.length>=2){
+            const hasSL=!isNaN(cells[0])&&cells.length>=5;
+            const name=hasSL?cells[1]:cells[0], phone=hasSL?cells[2]:cells[1], email=hasSL?(cells[3]||''):'', comp=hasSL?(cells[4]||''):(cells[2]||''), loc=hasSL?(cells[5]||''):(cells[3]||''), veh=hasSL?(cells[6]||''):(cells[4]||'');
+            if(name&&phone&&!st.customers.some(c=>c.phone===phone)){
+              st.customers.unshift({id:'c_'+Date.now()+Math.random(),name,phone,email,comp,loc,veh,bud:'',status:'New',fdate:new Date().toISOString().slice(0,10),docs:[false,false,false,false,false,false],notes:''});
+              added++;
+            }
+          }
+        });
+      } else {
+        txt.split(/\r?\n/).filter(Boolean).slice(1).forEach(ln=>{
+          const cols=parseCSVLine(ln);
+          if(cols.length>=2&&cols[0]&&cols[1]&&!st.customers.some(c=>c.phone===cols[1])){
+            st.customers.unshift({id:'c_'+Date.now()+Math.random(),name:cols[0],phone:cols[1],email:cols[2]||'',comp:cols[3]||'',loc:cols[4]||'',veh:cols[5]||'',bud:'',status:'New',fdate:new Date().toISOString().slice(0,10),docs:[false,false,false,false,false,false],notes:cols[6]||''});
+            added++;
+          }
+        });
+      }
+      e.target.value='';
+      save(); renderAll(); toast(added?`${added} জন কাস্টমার লোড হয়েছে!`:'নতুন কোনো কাস্টমার পাওয়া যায়নি।');
+    };
+    reader.readAsText(file);
+  }
+
+  function sendPlaybookToCustomers(idx){
+    const pb=st.playbook[idx]; if(!pb)return;
+    goTab('target');
+    $('bulkMsgBox').value=`আসসালামু আলাইকুম {name},\n${pb.a}\n\n— ${st.profile.name} (${st.profile.company}, 📞 ${st.profile.phone})`;
+    toast('প্লে-বুক স্ক্রিপ্ট মেসেজ বক্সে লোড হয়েছে!');
+  }
+
+  /* UNIFIED SEQUENTIAL SMART SENDER */
+  function buildMsgText(type, custName, modelName){
+    const p=st.profile, nm=custName||'{name}', md=modelName||'{model}';
+    if(type==='offer') return `আসসালামু আলাইকুম ${nm}, আমি ${p.company} থেকে ${p.name} বলছিলাম। আমাদের FAW ও Changan গাড়িতে চলছে ১,০০,০০০ টাকা পর্যন্ত ক্যাশ ডিসকাউন্ট এবং ১৮ মাস বিনা সুদে / ২০% ডাউন পেমেন্টে সহজ কিস্তি! জানতে হোয়াটসঅ্যাপে (${p.phone}) নক দিন।`;
+    if(type==='emi') return `আসসালামু আলাইকুম ${nm}, আমি ${p.name} (${p.company})। আপনার পছন্দের ${md} গাড়িটি ২০% ডাউন পেমেন্ট ও ১২% সহজ কিস্তিতে অথবা ১৮ মাস বিনা সুদে নিতে পারবেন। বিস্তারিত জানতে নক দিন: ${p.phone}`;
+    if(type==='winback') return `আসসালামু আলাইকুম ${nm}, আমাদের FAW ও Changan-এ এখন বিশেষ ডিসকাউন্ট অফার চলছে। আপনার ${md} গাড়ির প্রয়োজন হলে জানালে সেরা দাম দিয়ে সহযোগিতা করবো। - ${p.name} (${p.phone})`;
+    return `আসসালামু আলাইকুম ${nm}, আমি ${p.company} থেকে ${p.name} বলছিলাম। আজ আপনার সাথে আমাদের ${md} গাড়ি নিয়ে কথা হয়েছিল। আমি গাড়ির স্পেসিফিকেশন ও অফিশিয়াল পিডিএফ আপনার হোয়াটসঅ্যাপে পাঠিয়ে দিতে চাই। অনুগ্রহ করে এই নম্বরে (${p.phone}) নক দিন। ধন্যবাদ!`;
+  }
+  function detectChannel(c){ if(c.comp==='কর্পোরেট'&&c.email)return 'mail'; if(c.noWa)return 'sms'; return 'wa'; }
+  function updateBulkCustomMsg(){ $('bulkMsgBox').value=buildMsgText($('tTplSel').value,'{name}','{model}'); }
+  function formatCustMsg(tpl,c){ return tpl.replace(/\{name\}/g,c.name||'স্যার').replace(/\{model\}/g,c.veh||'FAW / Changan গাড়ি'); }
+
+  let selectedIds=new Set(), sQueue=[], sQIdx=0;
+  function getFilteredTargets(){
+    const area=$('tArea').value.toLowerCase().trim(), prof=$('tProf').value;
+    return st.customers.filter(c=>(!area||(c.loc||'').toLowerCase().includes(area))&&(!prof||c.comp===prof));
+  }
+  function renderTargets(){
+    const list=getFilteredTargets();
+    $('chkAllTarget').checked = list.length>0 && list.every(c=>selectedIds.has(c.id));
+    $('targetOutList').innerHTML=list.length?list.map(c=>{
+      const ch=detectChannel(c), badge=ch==='mail'?'✉️ Email (Auto)':ch==='sms'?'📱 SMS (Auto)':'💬 WhatsApp (Auto)';
+      return `<div style="padding:10px;background:var(--card2);border-radius:10px;border:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--txt);cursor:pointer;flex:1;">
+          <input type="checkbox" ${selectedIds.has(c.id)?'checked':''} onchange="onToggleTarget('${c.id}',this.checked)" style="width:auto;" />
+          <div><b>${esc(c.name)}</b> (${esc(c.phone)}) <span class="badge">${esc(c.comp||'-')}</span> <span class="badge hot">${badge}</span><br><small style="color:var(--mut);">📍 ${esc(c.loc||'-')} • 🚗 ${esc(c.veh||'-')} ${c.sentMark?'• ✅ Sent':''}</small></div>
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:11px;cursor:pointer;"><input type="checkbox" ${c.noWa?'checked':''} onchange="toggleNoWa('${c.id}',this.checked)" style="width:auto;" /> WA নেই</label>
+      </div>`;
+    }).join(''):'<div style="color:var(--mut);font-size:12.5px;">কাস্টমার তালিকা খালি—উপরের "+ কাস্টমার" বা "CSV/Excel লোড" ব্যবহার করুন।</div>';
+    $('cntSelected').textContent=selectedIds.size;
+  }
+  function onToggleTarget(id,chk){ if(chk)selectedIds.add(id);else selectedIds.delete(id); renderTargets(); }
+  function toggleNoWa(id,val){ const c=st.customers.find(x=>x.id===id); if(c){c.noWa=val;save();renderTargets();} }
+  function toggleSelectAllTargets(chk){ getFilteredTargets().forEach(c=>{if(chk)selectedIds.add(c.id);else selectedIds.delete(c.id);}); renderTargets(); }
+
+  function startUnifiedQueue(){
+    sQueue=st.customers.filter(c=>selectedIds.has(c.id));
+    if(!sQueue.length)return toast('আগে অন্তত একজন কাস্টমার সিলেক্ট করুন।');
+    sQIdx=0; renderSmartQueueBox();
+  }
+  function renderSmartQueueBox(){
+    const box=$('smartQueueBox');
+    if(sQIdx>=sQueue.length){ box.style.display='none'; toast('✅ সব সিলেক্টেড কাস্টমারকে পাঠানো সম্পন্ন!'); return; }
+    const c=sQueue[sQIdx], ch=detectChannel(c), msg=formatCustMsg($('bulkMsgBox').value,c);
+    const waHref=`https://wa.me/${wa(c.phone)}?text=${encodeURIComponent(msg)}`, smsHref=`sms:${c.phone}?body=${encodeURIComponent(msg)}`, mailHref=`mailto:${encodeURIComponent(c.email||'')}?subject=${encodeURIComponent('Information — '+st.profile.company)}&body=${encodeURIComponent(msg)}`;
+    const primaryHref=ch==='mail'?mailHref:ch==='sms'?smsHref:waHref;
+    const primaryLbl=ch==='mail'?'✉️ Email পাঠান ও পরের জনে যান ➡':ch==='sms'?'📱 SMS পাঠান ও পরের জনে যান ➡':'💬 WhatsApp পাঠান ও পরের জনে যান ➡';
+    box.style.display='block';
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <div><strong>🚀 স্মার্ট সেন্ডার (${sQIdx+1}/${sQueue.length}):</strong> ${esc(c.name)} (${esc(c.phone)}) <span class="badge">${esc(c.comp||'-')}</span></div>
+      <button class="btn bo bsm" onclick="$('smartQueueBox').style.display='none'">✕ বন্ধ</button>
+    </div>
+    <div style="font-size:12px;background:var(--card);padding:8px;border-radius:8px;margin-bottom:9px;border:1px solid var(--bdr);">${esc(msg)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="btn bs" target="${ch==='wa'?'_blank':''}" onclick="advanceSmartQueue('${c.id}')" href="${primaryHref}">${primaryLbl}</a>
+      ${ch!=='wa'?`<a class="btn bo bsm" target="_blank" onclick="advanceSmartQueue('${c.id}')" href="${waHref}">💬 WA দিয়ে</a>`:''}
+      ${ch!=='sms'?`<a class="btn bo bsm" onclick="advanceSmartQueue('${c.id}')" href="${smsHref}">📱 SMS দিয়ে</a>`:''}
+      <button class="btn bo bsm" onclick="sQIdx++;renderSmartQueueBox();">⏭ স্কিপ</button>
+    </div>`;
+  }
+  function advanceSmartQueue(id){ const c=st.customers.find(x=>x.id===id); if(c){c.sentMark=true;save();} sQIdx++; setTimeout(()=>{renderSmartQueueBox();renderTargets();},350); }
+
+  function sendBulkSMS(){ const l=st.customers.filter(c=>selectedIds.has(c.id)); if(!l.length)return toast('কাস্টমার সিলেক্ট করুন'); const nums=l.map(c=>c.phone).join(','), body=formatCustMsg($('bulkMsgBox').value,{name:'স্যার',veh:'FAW / Changan'}); l.forEach(c=>c.sentMark=true); save(); renderTargets(); window.open(`sms:${nums}?body=${encodeURIComponent(body)}`); }
+  function sendBulkEmail(){ const l=st.customers.filter(c=>selectedIds.has(c.id)&&c.email); if(!l.length)return toast('ইমেইলসহ কাস্টমার সিলেক্ট নেই'); const bcc=l.map(c=>c.email).join(','), body=formatCustMsg($('bulkMsgBox').value,{name:'Sir/Madam',veh:'FAW / Changan'}); l.forEach(c=>c.sentMark=true); save(); renderTargets(); window.open(`mailto:?bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent('Offer — '+st.profile.company)}&body=${encodeURIComponent(body)}`); }
+
+  let greetTarget={name:'',veh:''};
+  function openGreetById(id){ const c=st.customers.find(x=>x.id===id); if(c) openGreetModal(c); }
+  function openGreetModal(c){ greetTarget={name:c.name,veh:c.veh}; $('grPhone').value=c.phone||''; $('grEmail').value=c.email||''; $('grType').value='greet'; updateGreetText(); openM('mGreet'); }
+  function updateGreetText(){ $('grMsg').value=buildMsgText($('grType').value,greetTarget.name,greetTarget.veh); }
+  function sendGreet(via){ const ph=$('grPhone').value, em=$('grEmail').value, txt=$('grMsg').value; if(via==='wa')window.open('https://wa.me/'+(ph?wa(ph):'')+'?text='+encodeURIComponent(txt),'_blank'); else if(via==='sms')window.open('sms:'+(ph||'')+'?body='+encodeURIComponent(txt)); else window.open(`mailto:${encodeURIComponent(em||'')}?subject=${encodeURIComponent('Greetings from '+st.profile.company)}&body=${encodeURIComponent(txt)}`); }
+  function downloadVCard(id){ const c=st.customers.find(x=>x.id===id); if(!c)return; safeSaveFile(`${c.name.replace(/\s+/g,'_')}.vcf`,`BEGIN:VCARD\nVERSION:3.0\nFN:${c.name}\nTEL;TYPE=CELL:${c.phone}\nORG:${c.comp||''}\nEMAIL:${c.email||''}\nADR:;;${c.loc||''};;;;\nEND:VCARD`,'text/vcard'); toast('ফোন কন্টাক্ট (.vcf) ডাউনলোড!'); }
+
+  /* MANAGEMENT EXECUTIVE SUMMARY */
+  let lastExecWA='';
+  function openExecSummary(){
+    const p=st.profile, totalC=st.customers.length, wonC=st.customers.filter(c=>c.status==='Closed-Won').length, hotC=st.customers.filter(c=>['Hot','Follow-up'].includes(c.status)).length, winRate=totalC?Math.round((wonC/totalC)*100):0;
+    let salesVol=0, pipeVol=0; st.customers.forEach(c=>{const mv=st.vehicles.find(v=>(v.name+' '+v.model)===c.veh); const val=mv?mv.cashPrice:2500000; if(c.status==='Closed-Won')salesVol+=val; else if(c.status!=='Lost')pipeVol+=val;});
+    const totExp=st.expenses.reduce((s,e)=>s+(+e.amt||0),0), brPend=st.brokers.filter(b=>b.status.includes('বাকি')).reduce((s,b)=>s+(+b.amt||0),0);
+    const lgRec=st.ledger.reduce((s,l)=>s+(+l.paid||0),0), lgDue=st.ledger.reduce((s,l)=>s+Math.max(0,(+l.total||0)-(+l.paid||0)),0);
+    $('execSummaryBody').innerHTML=`<div class="paper"><div class="paper-hd"><div><h2 style="color:#006a4e;">${esc(p.company)}</h2><small>${esc(p.address)}</small><br><b>Executive:</b> ${esc(p.name)} (${esc(p.role)})</div><div style="text-align:right;"><b>MANAGEMENT BRIEFING</b><br>${new Date().toLocaleDateString('bn-BD')}</div></div><div class="pgrid" style="margin-bottom:10px;"><div class="pbox"><b>👥 কাস্টমার ও উইন রেট</b><br>মোট লিড: ${totalC} | হট/ফলোআপ: ${hotC}<br>বিক্রয় সম্পন্ন: ${wonC} টি (Win Rate: <b>${winRate}%</b>)</div><div class="pbox"><b>💼 বিক্রয় ও পাইপলাইন</b><br>মোট বিক্রি: <b>${bdt(salesVol)}</b><br>পাইপলাইন ভ্যালু: <b>${bdt(pipeVol)}</b></div><div class="pbox"><b>💳 বুকিং ও বাকি হিসাব</b><br>জমা/বুকিং: <b>${bdt(lgRec)}</b><br>বাকি পাওনা: <b style="color:#f42a41;">${bdt(lgDue)}</b></div><div class="pbox"><b>⛽ ভিজিট, ব্রোকার ও খরচ</b><br>ভিজিট প্রুফ: ${st.proofs.length} টি | টেস্ট ড্রাইভ: ${st.testDrives.length} টি<br>TA/DA খরচ: ${bdt(totExp)} | ব্রোকার বাকি: ${bdt(brPend)}</div></div><div class="paper-ttl">📌 সাম্প্রতিক ভিজিট ও কাস্টমার আপডেট</div><div>${st.proofs.slice(0,5).map((pr,i)=>`<div style="padding:4px 0;border-bottom:1px solid #e2e8f0;font-size:12px;"><b>${i+1}. ${esc(pr.name)}</b> (${esc(pr.phone||'-')}) — ${esc(pr.veh||'')} | 📍 ${esc(pr.shortLoc||'-')} | ${esc(pr.notes||'')}</div>`).join('')||'কোনো ভিজিট লগ নেই।'}</div></div>`;
+    lastExecWA=`*EXECUTIVE SUMMARY — ${p.company}*\nStaff: ${p.name}\nLeads: ${totalC} (Hot: ${hotC})\nSales Won: ${wonC} (${winRate}% Win Rate)\nSales Volume: ${bdt(salesVol)} | Pipeline: ${bdt(pipeVol)}\nBooking Received: ${bdt(lgRec)} | Due: ${bdt(lgDue)}\nVisit Proofs: ${st.proofs.length} | TA/DA: ${bdt(totExp)}`;
+    openM('mExec');
+  }
+  const shareExecWA=()=>window.open('https://wa.me/?text='+encodeURIComponent(lastExecWA),'_blank');
+
+  /* SHOWROOM */
+  let carIdx=0, carTimer=null;
+  function renderShowroom(){
+    const track=$('carSliderTrack'), marq=$('brandMarquee');
+    track.innerHTML=st.vehicles.map(v=>`<div class="slide-card"><div class="slide-img-box">${v.img?`<img src="${v.img}">`:`<div style="text-align:center;"><div style="font-size:54px;">${v.cat==='পিকআপ'?'🛻':v.cat==='প্যাসেঞ্জার ভেহিকল'?'🚐':'🚛'}</div><div style="font-size:12px;">${esc(v.name)} ${esc(v.model)}</div></div>`}</div><div><span class="badge" style="background:#fff;color:#d11a30;margin-bottom:5px;">${esc(v.cat)}</span><h2 style="font-size:22px;font-weight:800;">${esc(v.name)} — ${esc(v.model)}</h2><div style="font-size:20px;font-weight:800;color:#fde047;margin:5px 0;">ক্যাশ: ${bdt(v.cashPrice)} ${v.disc>0?`<small style="font-size:12px;color:#fff;">(ছাড় ${bdt(v.disc)})</small>`:''}</div><p style="font-size:12px;opacity:0.95;margin-bottom:10px;">${esc(v.specs||'')}</p><div style="display:flex;gap:7px;flex-wrap:wrap;"><button class="btn" style="background:#fff;color:#006a4e;" onclick="goEmi('${v.id}')">🧮 কিস্তি / কোটেশন</button><button class="btn" style="background:rgba(255,255,255,0.22);color:#fff;" onclick="viewBrochure('${v.id}')">📄 ব্রোশিউর</button></div></div></div>`).join('');
+    marq.innerHTML=st.vehicles.concat(st.vehicles).map(v=>`<span class="brand-pill">🚗 ${esc(v.name)} ${esc(v.model)} — ${bdt(v.cashPrice)}</span>`).join('');
+    carIdx=0; track.style.transform='translateX(0%)'; clearInterval(carTimer);
+    if(st.vehicles.length>1) carTimer=setInterval(()=>moveCarSlide(1),4200);
+  }
+  function moveCarSlide(d){ if(st.vehicles.length<=1)return; carIdx=(carIdx+d+st.vehicles.length)%st.vehicles.length; $('carSliderTrack').style.transform=`translateX(-${carIdx*100}%)`; }
+
+  /* DASHBOARD */
+  function leadScore(c){ if(c.status==='Closed-Won')return 100; if(c.status==='Lost')return 10; let sc=c.status==='Hot'?45:c.status==='Follow-up'?35:c.status==='Warm'?25:15; sc+=(c.docs||[]).filter(Boolean).length*5; if(c.veh)sc+=10; if(c.email)sc+=5; if(c.bud)sc+=5; if(st.proofs.some(p=>p.phone===c.phone))sc+=10; return Math.min(99,sc); }
+  function renderProf(){ const p=st.profile; $('sComp').textContent=p.company; $('sName').textContent=p.name; $('sRole').textContent=p.role; $('hComp').textContent=p.company; $('hAddr').textContent=p.address; $('pName').value=p.name; $('pRole').value=p.role; $('pPhone').value=p.phone||''; $('pEmail').value=p.email||''; $('pComp').value=p.company; $('pAddr').value=p.address; $('pPin').value=st.pin||''; }
+  function saveProf(){ st.profile=Object.assign(st.profile,{name:$('pName').value,role:$('pRole').value,phone:$('pPhone').value,email:$('pEmail').value,company:$('pComp').value,address:$('pAddr').value}); st.pin=$('pPin').value.trim(); save(); renderAll(); toast('প্রোফাইল ও PIN সেভ হয়েছে!'); }
+  function editGoal(){ const g=prompt('মাসিক গাড়ি বিক্রয়ের টার্গেট:', st.profile.goal||5); if(g&&+g>0){st.profile.goal=+g;save();renderDash();} }
+
+  function renderDash(){
+    const today=new Date().toISOString().slice(0,10);
+    const tp=st.proofs.filter(x=>x.date===today), ta=st.activities.filter(x=>x.date===today&&x.type==='Field Visit');
+    const hot=st.customers.filter(c=>['Hot','Follow-up'].includes(c.status)).length, won=st.customers.filter(c=>c.status==='Closed-Won').length, goal=st.profile.goal||5;
+    const dueList=st.customers.filter(c=>c.fdate&&c.fdate<=today&&!['Closed-Won','Lost'].includes(c.status));
+    if(dueList.length){ $('todayAlertStrip').style.display='flex'; $('todayAlertStrip').style.justifyContent='space-between'; $('todayAlertStrip').style.alignItems='center'; $('todayAlertStrip').innerHTML=`<span style="font-size:13px;font-weight:700;color:var(--r);">🔔 আজকে ফলোআপ কল বাকি: ${dueList.length} জন কাস্টমার!</span><button class="btn br bsm" onclick="goTab('customers')">কল লিস্ট</button>`; }
+    else $('todayAlertStrip').style.display='none';
+
+    let pipeVal=0, salesVol=0;
+    st.customers.forEach(c=>{const mv=st.vehicles.find(v=>(v.name+' '+v.model)===c.veh); const val=mv?mv.cashPrice:2500000; if(c.status==='Closed-Won')salesVol+=val; else if(c.status!=='Lost')pipeVal+=val;});
+    const winRate=st.customers.length?Math.round((won/st.customers.length)*100):0;
+    $('stToday').textContent=tp.length+ta.length; $('stHot').textContent=hot; $('stCust').textContent='/ '+st.customers.length;
+    $('stPipeVal').textContent=`${winRate}% • ৳`+(pipeVal/100000).toFixed(1)+'L';
+    $('stWon').textContent=won; $('stGoal').textContent=goal; $('goalBar').style.width=Math.min(100,Math.round((won/goal)*100))+'%';
+    $('dashSalesVolume').textContent=`মোট সফল বিক্রয় ভলিউম: ${bdt(salesVol)}`;
+
+    const stages=[['New','#006a4e'],['Warm','#d97706'],['Hot','#f42a41'],['Follow-up','#7c3aed'],['Closed-Won','#059669']], maxC=Math.max(1,st.customers.length);
+    $('funnelChartBox').innerHTML=stages.map(([s,col])=>{const cnt=st.customers.filter(c=>c.status===s).length,w=Math.max(8,Math.round((cnt/maxC)*100));return `<div class="fbar-wrap"><div style="display:flex;justify-content:space-between;"><span>${s}</span><b>${cnt} জন</b></div><div class="fbar-track"><div class="fbar-fill" style="width:${cnt?w:0}%;background:${col};">${cnt?cnt:''}</div></div></div>`;}).join('');
+    const areaCnt={}; st.customers.forEach(c=>{if(c.loc)areaCnt[c.loc]=(areaCnt[c.loc]||0)+1;});
+    const topAreas=Object.entries(areaCnt).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    $('areaLeaderboard').innerHTML=topAreas.length?`<b>📍 টপ এরিয়া:</b> `+topAreas.map(([a,n])=>`<span class="badge">${esc(a)}: ${n}</span>`).join(' '):'';
+    const mCount={}; st.customers.forEach(c=>{if(c.veh)mCount[c.veh]=(mCount[c.veh]||0)+1;});
+    const topM=Object.entries(mCount).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    $('demandChartBox').innerHTML=topM.length?`<div style="font-size:12px;font-weight:700;margin-bottom:4px;">জনপ্রিয় মডেল:</div>`+topM.map(([m,n])=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m)}: ${n}</span>`).join(''):'';
+    $('todayVisitsBox').innerHTML=tp.length?tp.slice(0,3).map(pr=>`<div style="display:flex;gap:8px;align-items:center;padding:7px;background:var(--card2);border-radius:8px;">${pr.thumb?`<img src="${pr.thumb}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;">`:'📍'}<div><b>${esc(pr.name)}</b> <small>(${esc(pr.veh||'')})</small><br><small style="color:var(--mut);">${esc(pr.shortLoc||'')}</small></div></div>`).join(''):'<div style="color:var(--mut);">আজ এখনো কোনো ভিজিট যুক্ত হয়নি।</div>';
+
+    const pl=st.plans; let ph='';
+    if(pl.ceoNote)ph+=`<div style="padding:6px;background:rgba(244,42,65,0.08);border-left:3px solid var(--r);border-radius:6px;"><b>👔 সিইও নোট:</b> ${esc(pl.ceoNote)}</div>`;
+    if(pl.weeklyPlan)ph+=`<div style="padding:6px;background:var(--card2);border-left:3px solid var(--g);border-radius:6px;"><b>📅 উইকলি:</b> ${esc(pl.weeklyPlan)}</div>`;
+    $('dashPlansBox').innerHTML=ph||'<div style="color:var(--mut);">প্লে-বুক ও প্ল্যান ট্যাব থেকে লিখুন।</div>';
+    $('dashUpcomingTD').textContent=`আসন্ন টেস্ট ড্রাইভ/শো-রুম ভিজিট: ${st.testDrives.filter(t=>t.status==='Scheduled').length} টি`;
+  }
+
+  /* EMI & QUOTATION */
+  function fillEmiVeh(){ const cur=$('qVehSel').value; $('qVehSel').innerHTML=st.vehicles.map(v=>`<option value="${v.id}">${esc(v.name)} ${esc(v.model)} (${bdt(v.cashPrice)})</option>`).join(''); if(cur&&st.vehicles.find(v=>v.id===cur))$('qVehSel').value=cur; onEmiVehicleChange(); }
+  function onEmiVehicleChange(){ if($('qVehSel').value)onPayModeChange(); }
+  function onPayModeChange(){
+    const v=st.vehicles.find(x=>x.id===$('qVehSel').value); if(!v)return; const mode=$('qPayMode').value;
+    $('emiSlidersWrap').style.display = mode==='cash' ? 'none' : 'block';
+    if(mode==='company12'){$('qPrice').value=v.instPrice||v.askPrice;$('qDisc').value=0;$('qDpRange').value=20;$('qDpPct').value=20;$('qMonthRange').value=36;$('qMonths').value=36;$('qRate').value=12;}
+    else if(mode==='zero18'){$('qPrice').value=v.instPrice||v.askPrice;$('qDisc').value=0;$('qDpRange').value=20;$('qDpPct').value=20;$('qMonthRange').value=18;$('qMonths').value=18;$('qRate').value=0;}
+    else if(mode==='cash'){$('qPrice').value=v.askPrice||v.cashPrice;$('qDisc').value=v.disc||0;$('qDpRange').value=100;$('qDpPct').value=100;$('qMonthRange').value=1;$('qMonths').value=1;$('qRate').value=0;}
+    else{$('qPrice').value=v.askPrice||v.cashPrice;$('qDisc').value=0;$('qDpRange').value=50;$('qDpPct').value=50;$('qMonthRange').value=12;$('qMonths').value=12;$('qRate').value=10;}
+    calcQuote();
+  }
+  let lastQText='';
+  function calcQuote(){
+    const v=st.vehicles.find(x=>x.id===$('qVehSel').value);
+    const price=Math.max(0,+$('qPrice').value||0), disc=Math.max(0,+$('qDisc').value||0), extra=Math.max(0,+$('qExtra').value||0);
+    const netPrice=Math.max(0,price-disc), dpPct=+$('qDpPct').value||0, months=Math.max(1,+$('qMonths').value||1), rate=Math.max(0,+$('qRate').value||0), mode=$('qPayMode').value;
+    const dp=mode==='cash'?netPrice:netPrice*(dpPct/100), loan=mode==='cash'?0:Math.max(0,netPrice-dp), interest=loan*(rate/100)*(months/12), emi=loan>0?(loan+interest)/months:0;
+    $('lblDpPct').textContent=(mode==='cash'?100:dpPct)+'%'; $('lblDpTk').textContent=bdt(dp);
+    $('lblMonths').textContent=mode==='cash'?'নগদ':months+' মাস'; $('lblRate').textContent=rate+'%';
+    $('bigEmi').textContent=mode==='cash'?bdt(netPrice+extra):bdt(emi);
+    $('bigEmiSub').textContent=mode==='cash'?'নগদ মূল্যে মোট পরিশোধ':`${months} মাস | ডাউন পেমেন্ট: ${bdt(dp)} | সুদ: ${rate}%`;
+    if(v)$('secretMarginBox').innerHTML=`🔒 <b>গোপন চিট-শিট:</b> চাওয়া: <b>${bdt(v.askPrice)}</b> | ক্যাশ: <b>${bdt(v.cashPrice)}</b> | কিস্তি: <b>${bdt(v.instPrice)}</b> | ব্রোকার কমিশন: <b style="color:var(--r);">${bdt(v.comm)}</b>`;
+    const inc=+$('roiIncome').value||0, exp=+$('roiExp').value||0, netP=(inc-exp)-emi;
+    $('roiOut').innerHTML=`মাসিক নিট আয়: ${bdt(inc-exp)} - কিস্তি: ${bdt(emi)} = <span style="color:${netP>=0?'#059669':'#f42a41'};">লাভ: ${bdt(netP)}/মাস</span>`;
+    const p=st.profile, vTitle=v?`${v.name} — ${v.model}`:'Vehicle';
+    $('qPaper').innerHTML=`<div class="paper"><div class="paper-hd"><div><h2 style="color:#006a4e;">FAW CHANGAN — ${esc(p.company)}</h2><small>${esc(p.address)} | 📞 ${esc(p.phone)}</small></div><div style="text-align:right;font-size:11px;"><b style="background:#006a4e;color:#fff;padding:3px 8px;border-radius:4px;">QUOTATION</b><br>${new Date().toLocaleDateString('en-GB')}</div></div><p style="margin-bottom:8px;"><b>To:</b> ${esc($('qCustName').value||'Valued Customer')} ${$('qCustPhone').value?'('+esc($('qCustPhone').value)+')':''}<br><small>${esc($('qCustAddr').value||'')}</small></p><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;"><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;">Description</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Amount</th></tr><tr><td style="border:1px solid #cbd5e1;padding:6px;">Model: <b>${esc(vTitle)}</b></td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${bdt(price)}</td></tr>${disc>0?`<tr><td style="border:1px solid #cbd5e1;padding:6px;">Cash Discount</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;color:#059669;">- ${bdt(disc)}</td></tr>`:''}${extra>0?`<tr><td style="border:1px solid #cbd5e1;padding:6px;">Registration / Other</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${bdt(extra)}</td></tr>`:''}<tr><td style="border:1px solid #cbd5e1;padding:6px;">Down Payment (${mode==='cash'?100:dpPct}%)</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${bdt(dp)}</td></tr>${mode!=='cash'?`<tr><td style="border:1px solid #cbd5e1;padding:6px;">Financed (${months} Months @ ${rate}%)</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${bdt(loan)}</td></tr><tr style="background:#ecfdf5;font-weight:800;color:#004d38;"><td style="border:1px solid #cbd5e1;padding:7px;">Monthly EMI</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-size:14px;">${bdt(emi)}</td></tr>`:`<tr style="background:#ecfdf5;font-weight:800;"><td style="border:1px solid #cbd5e1;padding:7px;">Net Cash</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${bdt(netPrice+extra)}</td></tr>`}</table><div style="font-size:11px;color:#475569;">Prepared by: ${esc(p.name)} (${esc(p.role)}) • ${esc(p.phone)}</div></div>`;
+    lastQText=`*OFFICIAL QUOTATION — FAW CHANGAN*\nTo: ${$('qCustName').value||'Sir'}\nModel: ${vTitle}\nPrice: ${bdt(netPrice)}\n${mode==='cash'?`✅ *Net Cash: ${bdt(netPrice+extra)}*`:`Down Payment (${dpPct}%): ${bdt(dp)}\nTenor: ${months}m (${rate}%)\n✅ *Monthly EMI: ${bdt(emi)}*`}\n\n${p.name} (${p.phone})`;
+  }
+  const shareQuoteWA=()=>window.open('https://wa.me/'+($('qCustPhone').value?wa($('qCustPhone').value):'')+'?text='+encodeURIComponent(lastQText),'_blank');
+  const shareQuoteMail=()=>window.open(`mailto:${encodeURIComponent($('qCustEmail').value)}?subject=${encodeURIComponent('Quotation - FAW CHANGAN')}&body=${encodeURIComponent(lastQText)}`);
+  function goEmi(id){ goTab('emi'); $('qVehSel').value=id; onEmiVehicleChange(); }
+
+  /* CUSTOMERS */
+  const wa=ph=>{const d=String(ph||'').replace(/\D/g,'');return d.startsWith('01')?'88'+d:d;};
+  function setCustStat(id,val){ const c=st.customers.find(x=>x.id===id); if(c){c.status=val;save();renderDash();toast('আপডেট!');} }
+  function renderCust(){
+    const q=$('cSearch').value.toLowerCase(), f=$('cFilter').value, today=new Date().toISOString().slice(0,10);
+    const list=st.customers.filter(c=>(!q||[c.name,c.phone,c.comp,c.veh,c.loc].some(x=>(x||'').toLowerCase().includes(q)))&&(!f||c.status===f));
+    $('cEmpty').style.display=list.length?'none':'block';
+    $('cBody').innerHTML=list.map(c=>{
+      const sc=leadScore(c), docsOk=(c.docs||[]).filter(Boolean).length, due=c.fdate&&c.fdate<=today&&!['Closed-Won','Lost'].includes(c.status);
+      return `<tr>
+        <td><a href="javascript:void(0)" onclick="open360('${c.id}')" style="font-weight:800;color:var(--g);text-decoration:none;">${esc(c.name)} ↗</a> <span class="badge ${sc>=70?'hot':''}">${sc}/100</span><br><small style="color:var(--mut);">${esc(c.comp||'')} ${c.loc?'• '+esc(c.loc):''}</small>${c.lostReason?`<br><small style="color:var(--r);">কারণ: ${esc(c.lostReason)}</small>`:''}</td>
+        <td><b>${esc(c.phone)}</b><br><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;"><a class="btn bo bsm" href="tel:${esc(c.phone)}">📞</a><button class="btn bs bsm" onclick="openGreetById('${c.id}')">👋 শুভেচ্ছা</button><button class="btn bo bsm" onclick="downloadVCard('${c.id}')">📲</button></div></td>
+        <td>${esc(c.veh||'-')}<br><small>কাগজ: <b>${docsOk}/6</b></small></td>
+        <td><select onchange="setCustStat('${c.id}',this.value)" style="padding:4px;font-size:11.5px;width:auto;">${['New','Hot','Warm','Follow-up','Closed-Won','Lost'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+        <td style="color:${due?'var(--r)':'inherit'};">${esc(c.fdate||'-')}${due?' 🔔':''}</td>
+        <td><button class="btn bo bsm" onclick="editCust('${c.id}')">✏️</button> <button class="btn br bsm" onclick="delCust('${c.id}')">🗑</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function open360(id){ const c=st.customers.find(x=>x.id===id); if(!c)return; const sc=leadScore(c), tl=c.timeline||[]; $('c360Title').textContent=`👤 ${c.name} — ৩৬০° (স্কোর: ${sc}/100)`; $('c360Body').innerHTML=`<div class="g2" style="margin-bottom:10px;"><div class="card" style="background:var(--card2);"><b>যোগাযোগ:</b> ${esc(c.phone)} ${c.email?'<br>✉️ '+esc(c.email):''}<br><b>পেশা ও স্থান:</b> ${esc(c.comp||'-')} • ${esc(c.loc||'-')}<br><b>মডেল:</b> ${esc(c.veh||'-')}</div><div class="card" style="background:var(--card2);"><b>স্ট্যাটাস:</b> ${esc(c.status)}<br><b>কাগজ:</b> ${(c.docs||[]).filter(Boolean).length}/6<br><b>নোট:</b> ${esc(c.notes||'-')}</div></div><div style="display:flex;gap:6px;margin-bottom:10px;"><input id="tlInput" placeholder="কল বা আলোচনার লগ..." /><button class="btn bp bsm" onclick="addTL('${c.id}')">+ লগ</button></div><div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">${tl.length?tl.map(x=>`<div style="padding:7px;background:var(--card2);border-radius:7px;font-size:12px;"><b>🕒 ${esc(x.t)}</b> — ${esc(x.msg)}</div>`).join(''):'<div style="font-size:12px;color:var(--mut);">কোনো লগ নেই।</div>'}</div>`; openM('m360'); }
+  function addTL(id){ const msg=$('tlInput').value.trim(); if(!msg)return; const c=st.customers.find(x=>x.id===id); if(c){if(!c.timeline)c.timeline=[];c.timeline.unshift({t:new Date().toLocaleString('bn-BD'),msg});save();open360(id);} }
+  function openCustModal(c=null){
+    fillModelDropdown('cVehSel'); $('mcTitle').textContent=c?'কাস্টমার আপডেট':'নতুন কাস্টমার';
+    $('cId').value=c?c.id:''; $('cName').value=c?c.name:''; $('cPhone').value=c?c.phone:''; $('cEmail').value=c?(c.email||''):'';
+    $('cLoc').value=c?c.loc:''; $('cBud').value=c?c.bud:''; $('cStat').value=c?c.status:'New';
+    $('cLostWrap').style.display=(c&&c.status==='Lost')?'block':'none'; $('cLostReason').value=c?(c.lostReason||''):''; $('cNoWa').checked=!!(c&&c.noWa);
+    $('cFdate').value=c?c.fdate:new Date().toISOString().slice(0,10); $('cNotes').value=c?c.notes:'';
+    const docs=c?.docs||[false,false,false,false,false,false];
+    $('cDocsBox').innerHTML=DOC_NAMES.map((dn,i)=>`<label style="display:flex;gap:4px;align-items:center;color:var(--txt);margin:0;"><input type="checkbox" class="cdoc" ${docs[i]?'checked':''} style="width:auto;">${dn}</label>`).join('');
+    if(c&&c.comp){const opts=[...$('cCompSel').options].map(o=>o.value||o.text);if(opts.includes(c.comp)){$('cCompSel').value=c.comp;$('cCompCustom').style.display='none';}else{$('cCompSel').value='OTHER';$('cCompCustom').value=c.comp;$('cCompCustom').style.display='block';}}else{$('cCompSel').value='';$('cCompCustom').style.display='none';}
+    if(c&&c.veh){const vopts=[...$('cVehSel').options].map(o=>o.value);if(vopts.includes(c.veh)){$('cVehSel').value=c.veh;$('cVehCustom').style.display='none';}else{$('cVehSel').value='OTHER';$('cVehCustom').value=c.veh;$('cVehCustom').style.display='block';}}else{$('cVehSel').value='';$('cVehCustom').style.display='none';}
+    openM('mCust');
+  }
+  const editCust=id=>openCustModal(st.customers.find(x=>x.id===id));
+  function saveCust(){
+    const name=$('cName').value.trim(), phone=$('cPhone').value.trim(); if(!name||!phone)return alert('নাম ও মোবাইল দিন');
+    const id=$('cId').value; if(!id && st.customers.some(c=>c.phone===phone)){ if(!confirm('এই নম্বরটি আগে থেকেই তালিকায় আছে! তবুও সেভ করবেন?')) return; }
+    const ex=st.customers.find(x=>x.id===id), docs=[...document.querySelectorAll('.cdoc')].map(x=>x.checked);
+    const obj={id:id||'c_'+Date.now(),name,phone,email:$('cEmail').value.trim(),comp:getSelVal('cCompSel','cCompCustom'),loc:$('cLoc').value.trim(),veh:getSelVal('cVehSel','cVehCustom'),bud:$('cBud').value.trim(),status:$('cStat').value,lostReason:$('cStat').value==='Lost'?$('cLostReason').value:'',noWa:$('cNoWa').checked,fdate:$('cFdate').value,docs,notes:$('cNotes').value.trim(),timeline:ex?.timeline||[]};
+    if(id){const i=st.customers.findIndex(x=>x.id===id);if(i>-1)st.customers[i]=obj;}else st.customers.unshift(obj);
+    save(); closeM('mCust'); renderAll(); toast('সেভ হয়েছে!'); if(!id)openGreetModal(obj);
+  }
+  function delCust(id){ if(confirm('মুছবেন?')){ selectedIds.delete(id); st.customers=st.customers.filter(c=>c.id!==id); save(); renderAll(); } }
+
+  /* MAP + PROOF (WITH EDIT SUPPORT) */
+  let map=null, marker=null, pMedia=null;
+  function initMap(lat=23.8103, lng=90.4125){
+    if(typeof L==='undefined'){$('leafletMap').innerHTML='<div style="padding:18px;text-align:center;font-size:12px;color:var(--mut);">ম্যাপের জন্য ইন্টারনেট প্রয়োজন।</div>';return;}
+    if(!map){map=L.map('leafletMap').setView([lat,lng],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);marker=L.marker([lat,lng],{draggable:true}).addTo(map);map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));marker.on('dragend',e=>{const p=e.target.getLatLng();setPin(p.lat,p.lng);});}
+    else{map.setView([lat,lng],14);marker.setLatLng([lat,lng]);}
+    setTimeout(()=>map.invalidateSize(),220);
+    setTimeout(()=>{if(map)map.invalidateSize();},520);
+  }
+  async function setPin(lat,lng){
+    const la=Number(lat).toFixed(6), ln=Number(lng).toFixed(6), gUrl=`https://maps.google.com/?q=${la},${ln}`;
+    if(marker)marker.setLatLng([la,ln]); if(map)map.setView([la,ln],15);
+    $('prLoc').value=gUrl; $('gpsMsg').textContent=`✅ পিন সেট (${la}, ${ln})`;
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${la}&lon=${ln}`),d=await r.json();if(d?.display_name){const sn=d.address?.suburb||d.address?.city||d.address?.town||d.display_name.split(',')[0];$('prLoc').value=sn+' | '+gUrl;$('gpsMsg').textContent='✅ পিন: '+sn;}}catch{}
+  }
+  async function searchOSM(){ const q=$('prSearchLoc').value.trim(); if(!q)return alert('এলাকা লিখুন'); try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}`),d=await r.json();if(d?.length){initMap(d[0].lat,d[0].lon);setPin(d[0].lat,d[0].lon);}else $('gpsMsg').textContent='❌ পাওয়া যায়নি।';}catch{$('gpsMsg').textContent='⚠️ নেট প্রয়োজন।';} }
+  function getLiveGPS(){ if(!navigator.geolocation)return $('gpsMsg').textContent='⚠️ GPS নেই।'; navigator.geolocation.getCurrentPosition(p=>{initMap(p.coords.latitude,p.coords.longitude);setPin(p.coords.latitude,p.coords.longitude);},()=>$('gpsMsg').textContent='⚠️ GPS ব্লক—সার্চ বা ম্যাপে টাচ করুন।',{enableHighAccuracy:true,timeout:8000}); }
+
+  function openProofModal(pr=null){
+    fillModelDropdown('prVehSel'); pMedia=null;
+    $('prEditId').value=pr?pr.id:'';
+    $('mProofTitle').textContent=pr?'✏️ ভিজিট প্রুফ আপডেট':'🎥 ভিজিট প্রুফ ও কাস্টমার তথ্য';
+    $('prName').value=pr?pr.name:''; $('prPhone').value=pr?pr.phone:'';
+    $('prSearchLoc').value=''; $('prLoc').value=pr?pr.loc:''; $('prNotes').value=pr?pr.notes:'';
+    $('prMediaMsg').textContent=pr?'আগের ছবি/মিডিয়া ঠিক আছে (চাইলে নতুন ফাইল দিন)':'';
+    $('prAudioPrev').style.display='none'; $('prAudioPrev').src='';
+    if(pr&&pr.audioData){$('prAudioPrev').src=pr.audioData;$('prAudioPrev').style.display='block';}
+    if(pr&&pr.comp){const opts=[...$('prCompSel').options].map(o=>o.value||o.text);if(opts.includes(pr.comp)){$('prCompSel').value=pr.comp;$('prCompCustom').style.display='none';}else{$('prCompSel').value='OTHER';$('prCompCustom').value=pr.comp;$('prCompCustom').style.display='block';}}else{$('prCompSel').value='';$('prCompCustom').style.display='none';}
+    if(pr&&pr.veh){const vopts=[...$('prVehSel').options].map(o=>o.value);if(vopts.includes(pr.veh)){$('prVehSel').value=pr.veh;$('prVehCustom').style.display='none';}else{$('prVehSel').value='OTHER';$('prVehCustom').value=pr.veh;$('prVehCustom').style.display='block';}}else{$('prVehSel').value='';$('prVehCustom').style.display='none';}
+    const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); $('prDT').value=pr?pr.dt:d.toISOString().slice(0,16);
+    openM('mProof'); setTimeout(()=>initMap(),220);
+  }
+  const editProof=id=>openProofModal(st.proofs.find(x=>x.id===id));
+
+  function onProofFile(e){
+    const f=e.target.files[0]; if(!f)return; const type=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':'audio';
+    if(type==='image'){const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,600/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pMedia={blob:f,type:'image',thumb:c.toDataURL('image/jpeg',0.72),audioData:''};$('prMediaMsg').textContent='✅ ছবি যুক্ত: '+f.name;$('prAudioPrev').style.display='none';};im.src=ev.target.result;};r.readAsDataURL(f);}
+    else if(type==='audio'){const u=URL.createObjectURL(f);$('prAudioPrev').src=u;$('prAudioPrev').style.display='block';$('prMediaMsg').textContent='✅ অডিও প্রিভিউ শুনুন ও সেভ দিন!';if(f.size<=1500000){const r=new FileReader();r.onload=ev=>{pMedia={blob:f,type:'audio',thumb:'',audioData:ev.target.result};};r.readAsDataURL(f);}else pMedia={blob:f,type:'audio',thumb:'',audioData:''};}
+    else{pMedia={blob:f,type:'video',thumb:'',audioData:''};$('prMediaMsg').textContent='✅ ভিডিও যুক্ত: '+f.name;$('prAudioPrev').style.display='none';}
+  }
+  async function saveProof(){
+    const name=$('prName').value.trim(), phone=$('prPhone').value.trim(), notes=$('prNotes').value.trim(); if(!name)return alert('নাম দিন');
+    const editId=$('prEditId').value, ex=st.proofs.find(x=>x.id===editId);
+    const id=editId||'p_'+Date.now(), dt=$('prDT').value||new Date().toISOString().slice(0,16);
+    if(pMedia?.blob)await dbPut(id,pMedia.blob);
+    const fullLoc=$('prLoc').value.trim(), shortLoc=fullLoc.split('|')[0].trim();
+    const prObj={
+      id,name,phone,comp:getSelVal('prCompSel','prCompCustom'),veh:getSelVal('prVehSel','prVehCustom'),dt,date:dt.slice(0,10),loc:fullLoc,shortLoc,notes,
+      type:pMedia?pMedia.type:(ex?ex.type:'note'),
+      thumb:pMedia?pMedia.thumb:(ex?ex.thumb:''),
+      audioData:pMedia?pMedia.audioData:(ex?ex.audioData:'')
+    };
+    if(editId){ const i=st.proofs.findIndex(x=>x.id===editId); if(i>-1)st.proofs[i]=prObj; }
+    else st.proofs.unshift(prObj);
+    if(!editId&&$('prAutoCust').checked&&phone&&!st.customers.find(c=>c.phone===phone)) st.customers.unshift({id:'c_'+Date.now(),name,phone,email:'',comp:prObj.comp,loc:shortLoc.startsWith('http')?'':shortLoc,veh:prObj.veh,bud:'',status:'Hot',fdate:prObj.date,docs:[false,false,false,false,false,false],notes,timeline:[]});
+    save(); closeM('mProof'); renderAll(); toast('ভিজিট প্রুফ সেভ হয়েছে!');
+    if(!editId&&phone)openGreetModal({name,phone,email:'',veh:prObj.veh});
+  }
+  async function delProof(id){ if(confirm('মুছবেন?')){ st.proofs=st.proofs.filter(x=>x.id!==id); await dbDel(id); save(); renderAll(); } }
+  async function renderProofs(){
+    $('pEmpty').style.display=st.proofs.length?'none':'block';
+    $('pGrid').innerHTML=st.proofs.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:6px;"><div><b>${esc(p.name)}</b> ${p.phone?`(${esc(p.phone)})`:''}<br><small style="color:var(--mut);">${esc(p.comp||'')} ${p.veh?'• 🚗 '+esc(p.veh):''}</small></div><div style="display:flex;gap:4px;"><button class="btn bo bsm" onclick="editProof('${p.id}')">✏️</button><button class="btn br bsm" onclick="delProof('${p.id}')">🗑</button></div></div><small style="color:var(--mut);">🕒 ${esc(p.dt.replace('T',' '))}</small>${p.loc?`<div style="font-size:12px;margin:4px 0;">📍 ${p.loc.includes('http')?`<a href="${esc(p.loc.match(/https?:\/\/[^\s]+/)?.[0]||p.loc)}" target="_blank">${esc(p.shortLoc||'Map')}</a>`:esc(p.loc)}</div>`:''}<div id="mb_${p.id}" style="margin:6px 0;">${p.thumb?`<img src="${p.thumb}" style="width:100%;max-height:185px;object-fit:contain;border-radius:8px;">`:(p.audioData?`<audio controls src="${p.audioData}" style="width:100%;"></audio>`:'')}</div><div style="font-size:12px;color:var(--mut);">${esc(p.notes||'')}</div></div>`).join('');
+    for(const p of st.proofs){ if(p.type==='video'||(p.type==='audio'&&!p.audioData)){ const b=await dbGet(p.id), box=$('mb_'+p.id); if(b&&box){ const u=URL.createObjectURL(b); box.innerHTML=p.type==='video'?`<video controls playsinline src="${u}" style="width:100%;max-height:200px;"></video>`:`<audio controls src="${u}" style="width:100%;"></audio>`; } } }
+  }
+  async function openMadam(){
+    openM('mMadam');
+    $('madamBody').innerHTML=st.proofs.length?st.proofs.map((p,i)=>`<div class="card"><b>#${i+1} ${esc(p.name)}</b> ${p.phone?`(${esc(p.phone)})`:''} <small>• ${esc(p.dt.replace('T',' '))}</small><br><small>${esc(p.comp||'')} ${p.veh?'| 🚗 '+esc(p.veh):''}</small><br><small>📍 ${esc(p.loc||'-')}</small><p style="margin:6px 0;font-size:13px;"><b>আলোচনা:</b> ${esc(p.notes||'-')}</p><div id="mm_${p.id}">${p.thumb?`<img src="${p.thumb}" style="max-width:100%;max-height:240px;border-radius:8px;">`:(p.audioData?`<audio controls src="${p.audioData}" style="width:100%;"></audio>`:'')}</div></div>`).join(''):'<div style="text-align:center;color:var(--mut);">কোনো প্রুফ নেই।</div>';
+    for(const p of st.proofs){ if(p.type==='video'||(p.type==='audio'&&!p.audioData)){ const b=await dbGet(p.id), el=$('mm_'+p.id); if(b&&el){ const u=URL.createObjectURL(b); el.innerHTML=p.type==='video'?`<video controls src="${u}" style="width:100%;max-height:250px;"></video>`:`<audio controls src="${u}" style="width:100%;"></audio>`; } } }
+  }
+
+  /* VEHICLES, BROCHURE & COMPARE */
+  function onBrandChange(){ const b=$('vBrandSel').value; $('vBrandCustom').style.display=b==='OTHER'?'block':'none'; $('vModSel').innerHTML=BRAND_MODELS[b]?BRAND_MODELS[b].map(m=>`<option>${esc(m)}</option>`).join('')+'<option value="OTHER">অন্যান্য</option>':'<option value="OTHER">মডেল লিখুন</option>'; onModelChange(); }
+  function onModelChange(){ const m=$('vModSel').value; $('vModCustom').style.display=m==='OTHER'?'block':'none'; if(m.includes('KYC'))$('vCatSel').value='প্যাসেঞ্জার ভেহিকল'; else if(m.includes('Star'))$('vCatSel').value='পিকআপ'; else if(m.includes('Tiger'))$('vCatSel').value='ট্রাক'; }
+  function onImgUpload(e,hid,mid){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'),s=Math.min(1,650/im.width); c.width=im.width*s; c.height=im.height*s; c.getContext('2d').drawImage(im,0,0,c.width,c.height); $(hid).value=c.toDataURL('image/jpeg',0.74); $(mid).textContent='✅ প্রস্তুত!'; }; im.src=ev.target.result; }; r.readAsDataURL(f); }
+  function openVehModal(v=null){
+    $('vEditId').value=v?v.id:'';
+    if(v){$('vBrandSel').value='OTHER';$('vBrandCustom').value=v.name;$('vBrandCustom').style.display='block';$('vModSel').innerHTML='<option value="OTHER">মডেল</option>';$('vModCustom').value=v.model;$('vModCustom').style.display='block';$('vCatSel').value=v.cat;$('vCashPrice').value=v.cashPrice;$('vAskPrice').value=v.askPrice;$('vInstPrice').value=v.instPrice;$('vDisc').value=v.disc||0;$('vComm').value=v.comm||0;$('vUrl').value=v.url||'';$('vSpecs').value=v.specs||'';$('vImg').value=v.img||'';$('vBrochImg').value=v.brochImg||'';}
+    else{$('vBrandSel').value='FAW';$('vBrandCustom').style.display='none';onBrandChange();$('vCashPrice').value='';$('vAskPrice').value='';$('vInstPrice').value='';$('vDisc').value='0';$('vComm').value='0';$('vUrl').value='';$('vSpecs').value='';$('vImg').value='';$('vBrochImg').value='';}
+    $('vImgMsg').textContent=''; $('vBrochMsg').textContent=''; openM('mVeh');
+  }
+  const editVeh=id=>openVehModal(st.vehicles.find(x=>x.id===id));
+  function saveVeh(){ const name=getSelVal('vBrandSel','vBrandCustom'), model=getSelVal('vModSel','vModCustom'), cpVal=+$('vCashPrice').value; if(!name||!model||cpVal<=0)return alert('ব্র্যান্ড, মডেল ও দাম দিন'); const id=$('vEditId').value, ex=st.vehicles.find(x=>x.id===id); const obj={id:id||'v_'+Date.now(),name,model,cat:$('vCatSel').value,cashPrice:cpVal,askPrice:+$('vAskPrice').value||cpVal,instPrice:+$('vInstPrice').value||cpVal,disc:+$('vDisc').value||0,comm:+$('vComm').value||0,url:$('vUrl').value.trim(),specs:$('vSpecs').value.trim(),img:$('vImg').value,brochImg:$('vBrochImg').value,brochureTable:ex?.brochureTable}; if(id){const i=st.vehicles.findIndex(x=>x.id===id);if(i>-1)st.vehicles[i]=obj;}else st.vehicles.unshift(obj); save(); closeM('mVeh'); renderAll(); toast('গাড়ি সেভ!'); }
+  function delVeh(id){ if(confirm('মুছবেন?')){ st.vehicles=st.vehicles.filter(v=>v.id!==id); save(); renderAll(); } }
+  function viewBrochure(id){
+    const v=st.vehicles.find(x=>x.id===id); if(!v)return; const p=st.profile;
+    $('brTitle').textContent=`📄 FAW CHANGAN ব্রোশিউর — ${v.name} ${v.model}`;
+    const tbl=v.brochureTable?`<table style="width:100%;border-collapse:collapse;font-size:12px;margin:10px 0;">${v.brochureTable.map(r=>`<tr><th style="border:1px solid #cbd5e1;padding:6px;width:36%;background:#ecfdf5;color:#004d38;">${esc(r[0])}</th><td style="border:1px solid #cbd5e1;padding:6px;">${esc(r[1])}</td></tr>`).join('')}</table>`:`<p style="margin:10px 0;">${esc(v.specs||'')}</p>`;
+    const shareTxt=`*FAW CHANGAN — ${v.name} ${v.model}*\nCash Price: ${bdt(v.cashPrice)}\n${v.brochureTable?v.brochureTable.map(r=>`• ${r[0]}: ${r[1]}`).join('\n'):v.specs}\n\nContact: ${p.name} (${p.phone})`;
+    $('brBody').innerHTML=`<div class="paper"><div class="paper-hd"><div><h3 style="color:#006a4e;">FAW CHANGAN — Technical Specification</h3><small>${esc(v.name)} ${esc(v.model)} (${esc(v.cat)})</small></div><div style="text-align:right;"><b style="color:#f42a41;font-size:16px;">${bdt(v.cashPrice)}</b></div></div>${v.img?`<img src="${v.img}" style="max-height:190px;border-radius:8px;margin-bottom:8px;">`:''}${tbl}<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;background:#ecfdf5;padding:8px;border-radius:8px;color:#047857;margin:8px 0;"><span>★ সর্বোচ্চ জ্বালানী সাশ্রয়ী</span><span>★ শক্তিশালী ইঞ্জিন</span><span>★ স্বল্প রক্ষণাবেক্ষণ ব্যয়</span><span>★ ২৪/৭ সার্ভিস</span></div>${v.brochImg?`<img src="${v.brochImg}" style="max-width:100%;border-radius:8px;border:1px solid #cbd5e1;margin-top:8px;">`:''}</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;"><a class="btn bs bsm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}">💬 WhatsApp</a><a class="btn bp bsm" href="mailto:?subject=${encodeURIComponent('Brochure: '+v.name+' '+v.model)}&body=${encodeURIComponent(shareTxt)}">✉️ Email</a>${v.url?`<a class="btn bo bsm" target="_blank" href="${esc(v.url)}">🌐 Drive Link</a>`:''}</div>`;
+    openM('mBroch');
+  }
+  function openCompareModal(){ const opts=st.vehicles.map(v=>`<option value="${v.id}">${esc(v.name)} ${esc(v.model)}</option>`).join(''); $('cmpA').innerHTML=opts; $('cmpB').innerHTML=opts; if(st.vehicles.length>1)$('cmpB').selectedIndex=1; renderCompare(); openM('mComp'); }
+  function renderCompare(){ const a=st.vehicles.find(v=>v.id===$('cmpA').value), b=st.vehicles.find(v=>v.id===$('cmpB').value); if(!a||!b)return; const emi20=v=>{const l=v.instPrice*0.8;return bdt((l+(l*0.12*3))/36);}; $('cmpTable').innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12.5px;"><tr style="background:var(--card2);"><th>বিষয়</th><th>${esc(a.name)} ${esc(a.model)}</th><th>${esc(b.name)} ${esc(b.model)}</th></tr><tr><td>ক্যাশ দাম</td><td><b>${bdt(a.cashPrice)}</b></td><td><b>${bdt(b.cashPrice)}</b></td></tr><tr><td>কিস্তি দাম</td><td>${bdt(a.instPrice)}</td><td>${bdt(b.instPrice)}</td></tr><tr><td>২০% DP + ১২% (৩৬ মাস)</td><td style="color:var(--g);font-weight:700;">${emi20(a)}/মাস</td><td style="color:var(--g);font-weight:700;">${emi20(b)}/মাস</td></tr><tr><td>ক্যাটাগরি</td><td>${esc(a.cat)}</td><td>${esc(b.cat)}</td></tr><tr><td>স্পেসিফিকেশন</td><td>${esc(a.specs)}</td><td>${esc(b.specs)}</td></tr></table>`; }
+  function renderVeh(){ const q=$('vSearch').value.toLowerCase(), list=st.vehicles.filter(v=>!q||(v.name+v.model+v.cat).toLowerCase().includes(q)); $('vGrid').innerHTML=list.map(v=>`<div class="card" style="padding:0;overflow:hidden;"><div style="height:140px;background:linear-gradient(125deg,#006a4e,#d11a30);display:flex;align-items:center;justify-content:center;color:#fff;position:relative;">${v.img?`<img src="${v.img}" style="width:100%;height:100%;object-fit:cover;">`:`<span style="font-size:42px;">${v.cat==='পিকআপ'?'🛻':v.cat==='প্যাসেঞ্জার ভেহিকল'?'🚐':'🚛'}</span>`}<span class="badge hot" style="position:absolute;top:8px;left:8px;background:#fff;color:#d11a30;">${esc(v.cat)}</span></div><div style="padding:12px;"><b>${esc(v.name)} — ${esc(v.model)}</b><div style="font-size:16px;font-weight:800;color:var(--r);margin:3px 0;">ক্যাশ: ${bdt(v.cashPrice)}</div><div style="font-size:11.5px;color:var(--mut);">কিস্তি: ${bdt(v.instPrice)} ${v.comm>0?`| কমিশন: ${bdt(v.comm)}`:''}</div><p style="font-size:11.5px;color:var(--mut);margin:5px 0;">${esc(v.specs||'')}</p><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn bp bsm" style="flex:1;" onclick="goEmi('${v.id}')">🧮 EMI</button><button class="btn bo bsm" onclick="viewBrochure('${v.id}')">📄 ব্রোশিউর</button><button class="btn bo bsm" onclick="editVeh('${v.id}')">✏️</button><button class="btn br bsm" onclick="delVeh('${v.id}')">🗑</button></div></div></div>`).join(''); }
+
+  /* OPS, PLAYBOOK, PLANS, VCARD, ACTIVITIES, REPORTS, PPT, BACKUP */
+  function openLedgerModal(){ $('lgCust').value=''; $('lgTotal').value=''; $('lgPaid').value=''; $('lgDue').value=new Date().toISOString().slice(0,10); openM('mLedger'); }
+  function saveLedger(){ if(!$('lgCust').value.trim()||!$('lgTotal').value)return alert('নাম ও চুক্তি মূল্য দিন'); st.ledger.unshift({id:'lg_'+Date.now(),cust:$('lgCust').value.trim(),mod:$('lgMod').value.trim(),total:+$('lgTotal').value||0,paid:+$('lgPaid').value||0,due:$('lgDue').value}); save(); closeM('mLedger'); renderLedger(); toast('পেমেন্ট সেভ!'); }
+  function delLedger(id){ st.ledger=st.ledger.filter(l=>l.id!==id); save(); renderLedger(); }
+  function renderLedger(){ $('ledgerList').innerHTML=st.ledger.length?st.ledger.map(l=>{const rem=Math.max(0,(+l.total||0)-(+l.paid||0)); return `<div style="padding:8px;background:var(--card2);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><b>${esc(l.cust)}</b> (${esc(l.mod)})<br><small>চুক্তি: ${bdt(l.total)} | জমা: <b style="color:var(--g);">${bdt(l.paid)}</b> | বাকি: <b style="color:var(--r);">${bdt(rem)}</b> ${l.due?'(তারিখ: '+esc(l.due)+')':''}</small></div><button class="btn br bsm" onclick="delLedger('${l.id}')">🗑</button></div>`;}).join(''):'<div style="font-size:12px;color:var(--mut);">কোনো বুকিং লেজার নেই।</div>'; }
+
+  function openTDModal(){ $('tdCust').value=''; $('tdPhone').value=''; const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); $('tdDT').value=d.toISOString().slice(0,16); openM('mTD'); }
+  function saveTD(){ if(!$('tdCust').value.trim())return alert('নাম দিন'); st.testDrives.unshift({id:'td_'+Date.now(),cust:$('tdCust').value.trim(),phone:$('tdPhone').value.trim(),mod:$('tdMod').value.trim(),dt:$('tdDT').value,status:'Scheduled'}); save(); closeM('mTD'); renderTD(); renderDash(); toast('সেভ!'); }
+  function togTD(id){ const t=st.testDrives.find(x=>x.id===id); if(t){t.status=t.status==='Scheduled'?'Completed':'Scheduled';save();renderTD();renderDash();} }
+  function delTD(id){ st.testDrives=st.testDrives.filter(x=>x.id!==id); save(); renderTD(); renderDash(); }
+  function renderTD(){ $('tdList').innerHTML=st.testDrives.length?st.testDrives.map(t=>`<div style="padding:8px;background:var(--card2);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><b>${esc(t.cust)}</b> (${esc(t.mod)})<br><small>🕒 ${esc(t.dt.replace('T',' '))} • ${esc(t.phone)}</small></div><div style="display:flex;gap:4px;"><a class="btn bs bsm" target="_blank" href="https://wa.me/${wa(t.phone)}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${t.cust}, আপনার ${t.mod} দেখার সময় ${t.dt.replace('T',' ')}। - ${st.profile.name}`)}">💬</a><button class="btn bsm ${t.status==='Scheduled'?'bp':'bs'}" onclick="togTD('${t.id}')">${t.status}</button><button class="btn br bsm" onclick="delTD('${t.id}')">🗑</button></div></div>`).join(''):'<div style="font-size:12px;color:var(--mut);">শিডিউল নেই।</div>'; }
+
+  function openExpModal(){ $('exDate').value=new Date().toISOString().slice(0,10); $('exAmt').value=''; $('exNote').value=''; openM('mExp'); }
+  function saveExp(){ if(!$('exAmt').value||!$('exNote').value.trim())return alert('তথ্য দিন'); st.expenses.unshift({id:'ex_'+Date.now(),date:$('exDate').value,amt:+$('exAmt').value,note:$('exNote').value.trim()}); save(); closeM('mExp'); renderExp(); toast('সেভ!'); }
+  function delExp(id){ st.expenses=st.expenses.filter(x=>x.id!==id); save(); renderExp(); }
+  function renderExp(){ $('totalExp').textContent=bdt(st.expenses.reduce((s,e)=>s+(+e.amt||0),0)); $('expList').innerHTML=st.expenses.length?st.expenses.map(e=>`<div style="padding:8px;background:var(--card2);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><b>${bdt(e.amt)}</b> — ${esc(e.note)}<br><small>📅 ${esc(e.date)}</small></div><button class="btn br bsm" onclick="delExp('${e.id}')">🗑</button></div>`).join(''):'<div style="font-size:12px;color:var(--mut);">খরচ নেই।</div>'; }
+
+  function openBrokerModal(){ $('bName').value=''; $('bPhone').value=''; $('bArea').value=''; $('bCust').value=''; $('bAmt').value='50000'; openM('mBroker'); }
+  function saveBroker(){ if(!$('bName').value.trim())return alert('নাম দিন'); st.brokers.unshift({id:'b_'+Date.now(),name:$('bName').value.trim(),phone:$('bPhone').value.trim(),area:$('bArea').value.trim(),cust:$('bCust').value.trim(),amt:+$('bAmt').value||0,status:$('bPaid').value}); save(); closeM('mBroker'); renderBrokers(); toast('সেভ!'); }
+  function toggleBrokerPaid(id){ const b=st.brokers.find(x=>x.id===id); if(b){b.status=b.status.includes('বাকি')?'পরিশোধিত (Paid)':'বাকি (Pending)';save();renderBrokers();} }
+  function delBroker(id){ st.brokers=st.brokers.filter(x=>x.id!==id); save(); renderBrokers(); }
+  function renderBrokers(){ $('brokerList').innerHTML=st.brokers.length?st.brokers.map(b=>`<div style="padding:8px;background:var(--card2);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><b>${esc(b.name)}</b> (${esc(b.phone)}) • ${esc(b.area||'-')}<br><small>পার্টি: ${esc(b.cust||'-')} | <b>${bdt(b.amt)}</b></small></div><div style="display:flex;gap:4px;"><button class="btn bsm ${b.status.includes('বাকি')?'br':'bs'}" onclick="toggleBrokerPaid('${b.id}')">${esc(b.status)}</button><button class="btn bo bsm" onclick="delBroker('${b.id}')">🗑</button></div></div>`).join(''):'<div style="font-size:12px;color:var(--mut);">ব্রোকার নেই।</div>'; }
+
+  function openServiceModal(){ $('svCust').value=''; $('svPhone').value=''; $('svModel').value='Changan KYC V7'; $('svDate').value=new Date().toISOString().slice(0,10); openM('mService'); }
+  function saveService(){ if(!$('svCust').value.trim())return alert('নাম দিন'); st.services.unshift({id:'sv_'+Date.now(),cust:$('svCust').value.trim(),phone:$('svPhone').value.trim(),model:$('svModel').value.trim(),date:$('svDate').value,done:Array(+$('svTotal').value||4).fill(false)}); save(); closeM('mService'); renderServices(); toast('সেভ!'); }
+  function togSvc(id,idx){ const s=st.services.find(x=>x.id===id); if(s){s.done[idx]=!s.done[idx];save();renderServices();} }
+  function delSvc(id){ st.services=st.services.filter(x=>x.id!==id); save(); renderServices(); }
+  function renderServices(){ $('serviceList').innerHTML=st.services.length?st.services.map(s=>`<div style="padding:8px;background:var(--card2);border-radius:8px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><b>${esc(s.cust)} (${esc(s.model)})</b><button class="btn br bsm" onclick="delSvc('${s.id}')">🗑</button></div><small>ডেলিভারি: ${esc(s.date)} | 📞 ${esc(s.phone)}</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${s.done.map((d,i)=>`<label style="display:flex;gap:3px;align-items:center;margin:0;color:var(--txt);"><input type="checkbox" style="width:auto;" ${d?'checked':''} onchange="togSvc('${s.id}',${i})">S${i+1}</label>`).join('')}</div></div>`).join(''):'<div style="font-size:12px;color:var(--mut);">সার্ভিস লগ নেই।</div>'; }
+
+  function renderPlaybook(){ $('playbookGrid').innerHTML=st.playbook.map((pb,i)=>`<div class="card" style="background:var(--card2);"><div style="display:flex;justify-content:space-between;gap:6px;"><b style="color:var(--r);font-size:13px;">${esc(pb.q)}</b><button class="btn bo bsm" onclick="delPlaybook(${i})">✕</button></div><p style="font-size:12.5px;margin:6px 0 10px;">${esc(pb.a)}</p><button class="btn bp bsm" onclick="sendPlaybookToCustomers(${i})">📤 এই উত্তর কাস্টমারকে পাঠান</button></div>`).join(''); }
+  function addPlaybook(){ const q=prompt('কাস্টমারের প্রশ্ন:'); if(!q)return; const a=prompt('আপনার সেরা উত্তর:'); if(!a)return; st.playbook.unshift({q,a}); save(); renderPlaybook(); }
+  function delPlaybook(i){ st.playbook.splice(i,1); save(); renderPlaybook(); }
+
+  function renderPlans(){ $('ceoNoteInput').value=st.plans.ceoNote||''; $('weeklyPlanInput').value=st.plans.weeklyPlan||''; if(!$('planDate').value)$('planDate').value=new Date().toISOString().slice(0,10); $('dayPlansList').innerHTML=st.plans.dayPlans.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 8px;background:var(--card2);border-radius:7px;font-size:12px;"><span><b>${esc(d.date)}:</b> ${esc(d.text)}</span><button class="btn br bsm" onclick="delPlan(${i})">✕</button></div>`).join('')||''; }
+  function savePlans(){ st.plans.ceoNote=$('ceoNoteInput').value.trim(); st.plans.weeklyPlan=$('weeklyPlanInput').value.trim(); save(); renderDash(); toast('সেভ!'); }
+  function addDayPlan(){ if(!$('planText').value.trim())return; st.plans.dayPlans.unshift({date:$('planDate').value,text:$('planText').value.trim()}); $('planText').value=''; save(); renderPlans(); renderDash(); }
+  function delPlan(i){ st.plans.dayPlans.splice(i,1); save(); renderPlans(); renderDash(); }
+
+  function openVCard(){
+    const p=st.profile, txt=`*${p.name}*\n${p.role}\nFAW CHANGAN — ${p.company}\n📍 ${p.address}\n📞 ${p.phone}\n✉️ ${p.email}`;
+    $('vCardBox').innerHTML=`<div style="background:var(--slash-anim);background-size:200% 200%;animation:slashGlide 8s ease infinite;color:#fff;padding:20px;border-radius:14px;"><div style="font-size:12px;opacity:0.9;">FAW CHANGAN | OPUS INTERNATIONAL LTD.</div><h2 style="margin:4px 0;">${esc(p.name)}</h2><div style="font-size:13px;opacity:0.95;margin-bottom:12px;">${esc(p.role)}</div><div style="font-size:12px;line-height:1.7;">📞 ${esc(p.phone)}<br>✉️ ${esc(p.email)}<br>📍 ${esc(p.address)}</div></div><div style="display:flex;gap:8px;margin-top:12px;"><a class="btn bs" style="flex:1;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">💬 WhatsApp</a><a class="btn bp" style="flex:1;" href="mailto:?subject=${encodeURIComponent('Visiting Card - '+p.name)}&body=${encodeURIComponent(txt)}">✉️ Email</a></div>`;
+    openM('mVCard');
+  }
+
+  function openActModal(){ $('aDate').value=new Date().toISOString().slice(0,10); $('aTitle').value=''; $('aSum').value=''; openM('mAct'); }
+  function saveAct(){ if(!$('aTitle').value.trim())return alert('বিষয় দিন'); st.activities.unshift({id:'a_'+Date.now(),type:$('aType').value,date:$('aDate').value,title:$('aTitle').value.trim(),sum:$('aSum').value.trim()}); save(); closeM('mAct'); renderAll(); genWeChat(); }
+  function renderAct(){ $('aList').innerHTML=st.activities.length?st.activities.map(a=>`<div style="padding:8px;background:var(--card2);border-radius:8px;"><b>[${esc(a.type)}] ${esc(a.title)}</b> <small>(${esc(a.date)})</small><div style="font-size:12px;">${esc(a.sum)}</div></div>`).join(''):'<div style="color:var(--mut);">লগ নেই।</div>'; }
+  function genWeChat(){ if(!$('wcDate').value)$('wcDate').value=new Date().toISOString().slice(0,10); const d=$('wcDate').value, acts=st.activities.filter(a=>a.date===d), prs=st.proofs.filter(p=>p.date===d), p=st.profile; $('wcOut').value=`[DAILY REPORT - ${d}]\nStaff: ${p.name} (${p.role})\nOffice: ${p.company}\nMEETINGS & WECHAT (${acts.length}):\n${acts.map((a,i)=>`${i+1}. [${a.type}] ${a.title} - ${a.sum}`).join('\n')||'None'}\nVISITS (${prs.length}):\n${prs.map((x,i)=>`${i+1}. ${x.name} (${x.phone}) | ${x.veh} | ${x.shortLoc||x.loc} - ${x.notes}`).join('\n')||'None'}\nSubmitted via WeChat.`; }
+  const copyWC=()=>navigator.clipboard.writeText($('wcOut').value).then(()=>toast('WeChat কপি হয়েছে!'));
+
+  function buildReport(){
+    const df=$('rDate').value, p=st.profile, prs=st.proofs.filter(x=>!df||x.date===df);
+    $('rPaper').innerHTML=`<div class="paper"><div class="paper-hd"><div><h2 style="color:#006a4e;">${esc(p.company)}</h2><small>${esc(p.address)}</small><br><b>${esc(p.name)}</b> (${esc(p.role)})</div><div style="text-align:right;"><b>SALES REPORT</b><br>${df||'সকল তারিখ'}</div></div>${$('rNote').value?`<div style="padding:7px;background:#fef2f2;border-left:4px solid #f42a41;margin-bottom:10px;">${esc($('rNote').value)}</div>`:''}<div class="paper-ttl">১. কাস্টমার লিস্ট (${st.customers.length})</div><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:5px;">নাম ও মোবাইল</th><th style="border:1px solid #cbd5e1;padding:5px;">পেশা ও এলাকা</th><th style="border:1px solid #cbd5e1;padding:5px;">গাড়ি</th><th style="border:1px solid #cbd5e1;padding:5px;">স্ট্যাটাস</th></tr></thead><tbody>${st.customers.map(c=>`<tr><td style="border:1px solid #cbd5e1;padding:5px;">${esc(c.name)} (${esc(c.phone)})</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(c.comp||'-')} • ${esc(c.loc||'-')}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(c.veh||'-')}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(c.status)}</td></tr>`).join('')||'<tr><td colspan="4" style="padding:6px;">খালি</td></tr>'}</tbody></table><div class="paper-ttl">২. ভিজিট প্রুফ ও ছবি (${prs.length})</div><div class="pgrid">${prs.map((x,i)=>`<div class="pbox"><b>#${i+1} ${esc(x.name)}</b> (${esc(x.phone||'-')})<br><small>${esc(x.veh||'')} • ${esc(x.shortLoc||'-')}</small><p style="margin-top:4px;">${esc(x.notes||'')}</p>${x.thumb?`<img src="${x.thumb}">`:''}</div>`).join('')||'<div>কোনো প্রুফ নেই।</div>'}</div></div>`;
+  }
+
+  function safeSaveFile(name, content, mime){ const a=document.createElement('a'); a.href='data:'+mime+';charset=utf-8,'+encodeURIComponent(content); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+  function exportExcel(){ if(!st.customers.length)return toast('কাস্টমার নেই'); const tbl=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>${esc(st.profile.company)} — Customer List (${st.customers.length})</h3><table border="1"><tr style="background:#006a4e;color:#fff;font-weight:bold;"><th>SL</th><th>Name</th><th>Phone</th><th>Email</th><th>Profession</th><th>Area</th><th>Model</th><th>Budget</th><th>Status</th><th>Score</th><th>Docs</th><th>Notes</th></tr>${st.customers.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'')}</td><td>${esc(c.comp)}</td><td>${esc(c.loc)}</td><td>${esc(c.veh)}</td><td>${esc(c.bud)}</td><td>${esc(c.status)}</td><td>${leadScore(c)}/100</td><td>${(c.docs||[]).filter(Boolean).length}/6</td><td>${esc(c.notes)}</td></tr>`).join('')}</table></body></html>`; safeSaveFile(`Customers_List_${new Date().toISOString().slice(0,10)}.xls`,'\ufeff'+tbl,'application/vnd.ms-excel'); toast('Excel ডাউনলোড হয়েছে!'); }
+  function downloadWord(elId, fn){ const doc=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${$(elId).innerHTML}</body></html>`; safeSaveFile(`${fn}_${new Date().toISOString().slice(0,10)}.doc`,'\ufeff'+doc,'application/msword'); toast('Word ডাউনলোড হয়েছে!'); }
+  function printEl(elId){ $('printArea').innerHTML=$(elId).innerHTML; setTimeout(()=>window.print(),100); }
+
+  let slides=[], sIdx=0;
+  function openPPT(){ const p=st.profile; slides=[`<div style="text-align:center;margin:auto 0;"><h1 style="color:var(--g);">${esc(p.company)}</h1><p>${esc(p.address)}</p><div style="margin-top:16px;font-weight:700;">${esc(p.name)} — ${esc(p.role)}</div></div>`, ...st.proofs.slice(0,8).map((pr,i)=>`<div><h2 style="color:var(--g);">📸 ভিজিট #${i+1}: ${esc(pr.name)} (${esc(pr.phone||'-')})</h2><p>${esc(pr.comp||'')} | 🚗 ${esc(pr.veh||'-')}</p><p>🕒 ${esc(pr.dt.replace('T',' '))} | 📍 ${esc(pr.shortLoc||pr.loc||'-')}</p><p style="margin:8px 0;">${esc(pr.notes||'')}</p>${pr.thumb?`<img src="${pr.thumb}" style="max-height:230px;border-radius:8px;">`:''}</div>`)]; sIdx=0; $('pptBox').classList.add('open'); showSlide(); }
+  function showSlide(){ $('pptCnt').textContent=`(${sIdx+1}/${slides.length})`; $('pptStage').innerHTML=`<div class="slide">${slides[sIdx]}</div>`; }
+  function movePPT(d){ sIdx=Math.max(0,Math.min(slides.length-1,sIdx+d)); showSlide(); }
+
+  function exportJSON(){ safeSaveFile(`Backup_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(st),'application/json'); }
+  function importJSON(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{st=Object.assign(cp(def),JSON.parse(ev.target.result));save();renderAll();toast('রিস্টোর সফল!');}catch{alert('ভুল ফাইল');} }; r.readAsText(f); }
+  function resetAll(){ if(confirm('সব মুছে রিসেট করতে চান?')){ localStorage.removeItem(KEY); st=cp(def); renderAll(); } }
+
+  function renderAll(){
+    document.documentElement.setAttribute('data-theme', st.dark?'dark':'light');
+    renderProf(); renderShowroom(); renderDash(); renderCust(); updateBulkCustomMsg(); renderTargets(); renderProofs(); renderVeh(); renderAct(); renderLedger(); renderTD(); renderExp(); renderBrokers(); renderServices(); renderPlaybook(); fillEmiVeh(); calcQuote();
+  }
+
+  $('tDate').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  $('wcDate').value=new Date().toISOString().slice(0,10);
+  $('rDate').value=new Date().toISOString().slice(0,10);
+  if(st.pin)$('pinLockScreen').classList.add('open');
+  renderAll();
+</script>
+</body>
+</html>

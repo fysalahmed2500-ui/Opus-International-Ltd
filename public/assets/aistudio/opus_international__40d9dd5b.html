@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPUS INTERNATIONAL LTD. — Opus SalesPro V10.0</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --g: #006a4e; --gl: #10b981; --r: #f42a41; --rd: #d11a30; --navy: #103e85;
+      --txt: #0f241d; --mut: #4b635b; --bdr: #d5e5de; --rad: 14px;
+      --card: rgba(255,255,255,0.97); --card2: #f4faf7;
+      --slash-bg: linear-gradient(128deg, rgba(0,106,78,0.08) 0%, #ffffff 35%, #f8fafc 70%, rgba(16,62,133,0.08) 100%);
+      --slash-bar: linear-gradient(115deg, rgba(0,106,78,0.12) 0%, #ffffff 45%, #ffffff 55%, rgba(244,42,65,0.10) 100%);
+      --slash-anim: linear-gradient(115deg, #006a4e 0%, #10b981 28%, #103e85 60%, #006a4e 85%, #f42a41 100%);
+    }
+    [data-theme="dark"] {
+      --txt: #ecfdf5; --mut: #94a3b8; --bdr: #1e3f35;
+      --card: rgba(15,31,27,0.96); --card2: #142a24;
+      --slash-bg: linear-gradient(128deg, #051410 0%, #091d17 50%, #11192e 100%);
+      --slash-bar: linear-gradient(115deg, #082019 0%, #0f2922 50%, #181c2e 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background: var(--slash-bg); background-attachment: fixed;
+      color: var(--txt); line-height: 1.5; min-height: 100vh;
+    }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 256px; background: var(--slash-bar); color: var(--txt);
+      display: flex; flex-direction: column; padding: 14px; position: sticky; top: 0;
+      height: 100vh; border-right: 2px solid var(--bdr); flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 11px; border-bottom: 2px solid var(--bdr); margin-bottom: 10px; }
+    .flag { width: 38px; height: 25px; background: #006a4e; border: 1.5px solid #fff; border-radius: 5px; position: relative; flex-shrink: 0; }
+    .flag::after { content:''; position:absolute; width:12px; height:12px; background:#f42a41; border-radius:50%; top:50%; left:45%; transform:translate(-50%,-50%); }
+
+    .nav { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+    .nbtn {
+      width: 100%; padding: 9px 11px; border: 1px solid transparent; background: transparent; color: var(--txt);
+      font-size: 13px; font-weight: 700; border-radius: 9px; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .nbtn:hover { background: rgba(0,106,78,0.09); }
+    .nbtn.active, .m-nav button.active {
+      background: var(--slash-anim); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(0,106,78,0.22);
+    }
+
+    .sticky-head { position: sticky; top: 0; z-index: 40; background: var(--slash-bar); border-bottom: 2px solid var(--bdr); }
+    .topbar { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .m-nav { display: none; padding: 7px 10px; gap: 6px; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--bdr); }
+    .m-nav button {
+      border: 1px solid var(--bdr); background: var(--card); color: var(--txt);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0;
+    }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .content { padding: 16px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--bdr); border-radius: var(--rad); padding: 16px;
+      box-shadow: 0 6px 20px rgba(0,60,44,0.05); position: relative;
+    }
+    .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .g2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .fg { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    .full { grid-column: 1 / -1; }
+
+    .kpi { border-radius: var(--rad); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid var(--bdr); background: var(--card); }
+    .sval { font-size: 22px; font-weight: 800; color: var(--g); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 13px;
+      border-radius: 9px; border: 1px solid transparent; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      text-decoration: none; font-family: inherit;
+    }
+    .bp { background: var(--g); color: #fff; } .bn { background: var(--navy); color: #fff; }
+    .br { background: var(--r); color: #fff; } .bs { background: #059669; color: #fff; }
+    .bo { background: var(--card); border-color: var(--bdr); color: var(--txt); }
+    .bsm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+    input, select, textarea {
+      width: 100%; padding: 8.5px 10px; border-radius: 9px; border: 1px solid var(--bdr);
+      background: var(--card); color: var(--txt); font-size: 13px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--g); }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--mut); margin-bottom: 3px; }
+
+    .sec { display: none; } .sec.active { display: block; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--bdr); text-align: left; }
+    th { background: var(--card2); color: var(--mut); }
+
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(0,106,78,0.12); color: var(--g); }
+    .badge.navy { background: rgba(16,62,133,0.12); color: var(--navy); }
+    .badge.hot { background: rgba(244,42,65,0.14); color: var(--r); }
+
+    .opus-paper {
+      background: #ffffff; color: #0f172a; padding: 26px 28px 0 28px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 12px; line-height: 1.45; overflow: hidden;
+    }
+    .opus-hd { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .opus-logo { font-size: 32px; font-weight: 900; font-style: italic; color: #103e85; line-height: 1; letter-spacing: 1px; }
+    .opus-sub { font-size: 10px; font-weight: 800; color: #103e85; letter-spacing: 1.2px; }
+    .opus-tbl { width: 100%; border-collapse: collapse; margin: 6px 0 12px 0; font-size: 11.5px; }
+    .opus-tbl th, .opus-tbl td { border: 1px solid #94a3b8; padding: 5px 8px; color: #0f172a; }
+    .opus-tbl th { background: #e6eef8; font-weight: 700; }
+    .hl-yellow { background: #fff566; font-weight: 700; }
+    .opus-footer {
+      background: #103e85; color: #ffffff; text-align: center; padding: 10px 16px;
+      margin: 18px -28px 0 -28px; font-size: 11px; font-weight: 700;
+    }
+
+    .mbd { position: fixed; inset: 0; background: rgba(4,20,15,0.62); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
+    .mbd.open { display: flex; }
+    .mdl { background: var(--card); border: 1px solid var(--bdr); border-top: 4px solid var(--g); border-radius: 15px; max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .mhd { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--bdr); }
+    #leafletMap { width: 100%; height: 210px; border-radius: 10px; border: 1px solid var(--bdr); margin: 8px 0; }
+    .pin-lock { position: fixed; inset: 0; background: var(--slash-anim); color: #fff; z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pin-lock.open { display: flex; }
+    .toast { position: fixed; bottom: 20px; right: 16px; background: #004d38; color: #fff; border-left: 4px solid var(--r); padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; z-index: 250; display: none; }
+    .toast.show { display: block; }
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 8mm; }
+      body { background: #fff !important; }
+      .shell, .mbd, .toast, .pin-lock { display: none !important; }
+      #printArea { display: block !important; }
+      .opus-paper { border: none; padding: 0; }
+      .opus-footer { margin: 14px 0 0 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .hl-yellow { background: #fff566 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .m-nav { display: flex; }
+      .g4, .g3, .g2, .fg { grid-template-columns: 1fr; }
+      .content { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="pin-lock" id="pinLockScreen">
+  <div class="card" style="max-width:340px; width:100%; text-align:center; background:#fff; color:#0f241d;">
+    <h3 style="color:#006a4e; margin-bottom:6px;">🔐 SalesPro PIN Lock</h3>
+    <input type="password" id="pinUnlockInput" maxlength="4" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:8px; margin-bottom:10px;" />
+    <button class="btn bp" style="width:100%;" onclick="checkPin()">Unlock</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="flag"></div>
+      <div>
+        <div style="font-weight:800; font-size:14px; color:var(--g);">OPUS SALESPRO V10</div>
+        <div style="font-size:11px; color:var(--mut);">FAW CHANGAN • OPUS</div>
+      </div>
+    </div>
+    <ul class="nav" id="deskNav">
+      <li><button class="nbtn active" data-tab="dashboard" data-bn="🏢 ড্যাশবোর্ড" data-en="🏢 Dashboard">🏢 ড্যাশবোর্ড</button></li>
+      <li><button class="nbtn" data-tab="quotation" data-bn="📄 অফিসিয়াল কোটেশন" data-en="📄 Official Quotation">📄 অফিসিয়াল কোটেশন</button></li>
+      <li><button class="nbtn" data-tab="policy" data-bn="📜 সেলস পলিসি (২৫.১১.২৬)" data-en="📜 Sales Policy">📜 সেলস পলিসি (২৫.১১.২৬)</button></li>
+      <li><button class="nbtn" data-tab="greetings" data-bn="👋 স্মার্ট শুভেচ্ছা (১-বাই-১)" data-en="👋 Smart Greetings">👋 স্মার্ট শুভেচ্ছা (১-বাই-১)</button></li>
+      <li><button class="nbtn" data-tab="customers" data-bn="👥 কাস্টমার সিআরএম" data-en="👥 Customer CRM">👥 কাস্টমার সিআরএম</button></li>
+      <li><button class="nbtn" data-tab="proofs" data-bn="📍 ভিজিট প্রুফ ও ম্যাপ পিন" data-en="📍 Visit Proofs & Maps">📍 ভিজিট প্রুফ ও ম্যাপ পিন</button></li>
+      <li><button class="nbtn" data-tab="vehicles" data-bn="🚗 গাড়ি ও তুলনা" data-en="🚗 Vehicles & Compare">🚗 গাড়ি ও তুলনা</button></li>
+      <li><button class="nbtn" data-tab="ops" data-bn="🤝 বুকিং, খরচ ও প্লেবুক" data-en="🤝 Ops, Ledger & Playbook">🤝 বুকিং, খরচ ও প্লেবুক</button></li>
+      <li><button class="nbtn" data-tab="settings" data-bn="⚙️ প্রোফাইল ও ব্যাকআপ" data-en="⚙️ Profile & Backup">⚙️ প্রোফাইল ও ব্যাকআপ</button></li>
+    </ul>
+    <div style="padding:10px; background:var(--card); border:1px solid var(--bdr); border-radius:10px; font-size:11.5px;">
+      <strong id="sName" style="color:var(--g);">ফয়সাল ভূঁইয়া</strong><br>
+      <span id="sRole" style="color:var(--mut);">জুনিয়র সেলস এক্সিকিউটিভ</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="sticky-head">
+      <header class="topbar">
+        <div>
+          <div style="font-weight:800; font-size:15px; color:var(--g);" id="pTitle">OPUS INTERNATIONAL LTD. — SalesPro V10</div>
+          <div style="font-size:11px; color:var(--mut);" id="tDate"></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn bn bsm" id="langBtn" onclick="toggleLang()">🌐 English</button>
+          <button class="btn bp bsm" onclick="goTab('quotation')" data-bn="📄 নতুন কোটেশন" data-en="📄 New Quote">📄 নতুন কোটেশন</button>
+          <button class="btn br bsm" onclick="openExecSummary()" data-bn="📊 সামারি" data-en="📊 Summary">📊 সামারি</button>
+          <button class="btn bo bsm" onclick="toggleDark()">🌗</button>
+        </div>
+      </header>
+      <nav class="m-nav" id="mobNav">
+        <button class="active" data-tab="dashboard">🏢 হোম</button>
+        <button data-tab="quotation">📄 কোটেশন</button>
+        <button data-tab="policy">📜 পলিসি</button>
+        <button data-tab="greetings">👋 শুভেচ্ছা</button>
+        <button data-tab="customers">👥 কাস্টমার</button>
+        <button data-tab="proofs">📍 ম্যাপ/প্রুফ</button>
+        <button data-tab="vehicles">🚗 গাড়ি</button>
+        <button data-tab="ops">🤝 অপারেশন</button>
+        <button data-tab="settings">⚙️ সেটিংস</button>
+      </nav>
+    </div>
+
+    <main class="content">
+      <section id="sec-dashboard" class="sec active">
+        <div class="card" style="background:var(--slash-anim); color:#fff; margin-bottom:14px;">
+          <h2 id="heroWelcome" style="font-size:20px; margin-bottom:4px;">আসসালামু আলাইকুম</h2>
+          <p style="font-size:12.5px; opacity:0.92;">FAW CHANGAN — OPUS INTERNATIONAL LTD. (Laptop & Mobile Dual-Language Edition)</p>
+        </div>
+        <div class="g4" style="margin-bottom:14px;">
+          <div class="kpi" onclick="goTab('customers')"><div><small style="color:var(--mut);font-weight:700;" data-bn="মোট কাস্টমার" data-en="Customers">মোট কাস্টমার</small><div class="sval" id="kpiCust">0</div></div><span style="font-size:24px;">👥</span></div>
+          <div class="kpi" onclick="goTab('quotation')"><div><small style="color:var(--mut);font-weight:700;" data-bn="কোটেশন" data-en="Quotations">কোটেশন</small><div class="sval" id="kpiQuote">0</div></div><span style="font-size:24px;">📄</span></div>
+          <div class="kpi" onclick="goTab('proofs')"><div><small style="color:var(--mut);font-weight:700;" data-bn="ভিজিট প্রুফ" data-en="Visit Proofs">ভিজিট প্রুফ</small><div class="sval" id="kpiProof">0</div></div><span style="font-size:24px;">📍</span></div>
+          <div class="kpi" onclick="goTab('customers')"><div><small style="color:var(--mut);font-weight:700;" data-bn="ক্লোজড সেলস" data-en="Closed Sales">ক্লোজড সেলস</small><div class="sval" id="kpiWon">0</div></div><span style="font-size:24px;">🏆</span></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <h3 style="font-size:15px; color:var(--g); margin-bottom:8px;" data-bn="⚡ দ্রুত অ্যাকশন" data-en="⚡ Quick Actions">⚡ দ্রুত অ্যাকশন</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn bn" onclick="goTab('quotation')" data-bn="📄 অফিসিয়াল কোটেশন বানান" data-en="📄 Create Quotation">📄 অফিসিয়াল কোটেশন বানান</button>
+              <button class="btn bp" onclick="goTab('policy')" data-bn="📜 সেলস পলিসি দেখুন" data-en="📜 View Sales Policy">📜 সেলস পলিসি দেখুন</button>
+              <button class="btn br" onclick="openProofModal()" data-bn="📍 ম্যাপ পিন ও ভিজিট প্রুফ" data-en="📍 Log Visit Pin">📍 ম্যাপ পিন ও ভিজিট প্রুফ</button>
+              <button class="btn bs" onclick="goTab('greetings')" data-bn="👋 ১-বাই-১ শুভেচ্ছা পাঠান" data-en="👋 1-by-1 Greetings">👋 ১-বাই-১ শুভেচ্ছা পাঠান</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px; color:var(--navy); margin-bottom:8px;" data-bn="🔔 ফলো-আপ অ্যালার্ট ও উইচ্যাট রিপোর্ট" data-en="🔔 Follow-up Alerts">🔔 ফলো-আপ অ্যালার্ট ও উইচ্যাট রিপোর্ট</h3>
+            <div id="dashAlerts" style="font-size:12.5px; color:var(--mut);"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-quotation" class="sec">
+        <div class="card" style="margin-bottom:12px; background:linear-gradient(90deg, rgba(16,62,133,0.08), rgba(0,106,78,0.08));">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <strong style="color:var(--navy);" data-bn="👤 কাস্টমার সিলেক্ট করে কোটেশনে অটো-ফিল করুন:" data-en="👤 Select Customer to Auto-Fill Quotation:">👤 কাস্টমার সিলেক্ট করে কোটেশনে অটো-ফিল করুন:</strong>
+            <select id="qCustPicker" onchange="pickCustomerForQuote(this.value)" style="max-width:340px;"></select>
+            <button class="btn bo bsm" onclick="clearQuoteCustomer()">✕ Clear</button>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;" data-bn="📝 কোটেশন ফর্ম (অটো-ফিল)" data-en="📝 Quotation Form">📝 কোটেশন ফর্ম (অটো-ফিল)</h3>
+            <div class="fg">
+              <div><label>Ref. No.</label><input id="qRefNo" value="FCBD/V5/Ans/03" oninput="renderQuotation()" /></div>
+              <div><label>Date</label><input id="qDate" oninput="renderQuotation()" /></div>
+              <div><label>Valid Until</label><input id="qValid" oninput="renderQuotation()" /></div>
+              <div><label>Qty</label><input type="number" id="qQty" value="1" min="1" oninput="renderQuotation()" /></div>
+              <div class="full"><label>To (Designation)</label><input id="qCustDesig" placeholder="Founding Chairman & Managing Director" oninput="renderQuotation()" /></div>
+              <div><label>Customer Name</label><input id="qCustName" placeholder="Customer / Contact Name" oninput="renderQuotation()" /></div>
+              <div><label>Organization</label><input id="qCustOrg" placeholder="Averroes International School" oninput="renderQuotation()" /></div>
+              <div><label>Phone</label><input id="qCustPhone" placeholder="+8801..." oninput="renderQuotation()" /></div>
+              <div><label>Email</label><input id="qCustEmail" placeholder="client@gmail.com" oninput="renderQuotation()" /></div>
+              <div class="full"><label>Address</label><input id="qCustAddr" placeholder="House No - 7/16, Block - B, Lalmatia, Dhaka" oninput="renderQuotation()" /></div>
+
+              <div class="full"><label>Vehicle Model</label><select id="qVehSel" onchange="onQuoteVehChange()"></select></div>
+              <div class="full"><label>Sales Policy Mode</label>
+                <select id="qModeSel" onchange="onQuoteModeChange()">
+                  <option value="CASH">Cash Sale (One-time)</option>
+                  <option value="HB_12">HB 12 Months (35% DP, 0%)</option>
+                  <option value="HB_18">HB 18 Months (40% DP, 0%)</option>
+                  <option value="HB_24">HB 24 Months (40% DP, 0%)</option>
+                  <option value="HB_24_SPECIAL">HB Special 24m (30% DP, +1L)</option>
+                  <option value="HP_36">HP 36 Months (20% DP, 12% Flat)</option>
+                  <option value="HP_48">HP 48 Months (20% DP, 12% Flat)</option>
+                  <option value="CUSTOM">Custom Installment</option>
+                </select>
+              </div>
+              <div><label>Regular Price (BDT)</label><input type="number" id="qPrice" value="2650000" oninput="renderQuotation()" /></div>
+              <div><label>Special Discount (BDT)</label><input type="number" id="qDisc" value="100000" oninput="renderQuotation()" /></div>
+
+              <div id="qInstallBox" class="full" style="display:none; background:var(--card2); padding:10px; border-radius:10px; border:1px solid var(--bdr);">
+                <div class="fg">
+                  <div><label>DP %</label><input type="number" id="qDpPct" value="20" oninput="renderQuotation()" /></div>
+                  <div><label>Tenure (Months)</label><input type="number" id="qMonths" value="36" oninput="renderQuotation()" /></div>
+                  <div><label>Annual Flat Rate (%)</label><input type="number" step="0.5" id="qRate" value="12" oninput="renderQuotation()" /></div>
+                  <div style="display:flex; align-items:end; padding-bottom:6px;"><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--txt);"><input type="checkbox" id="qVts" style="width:auto;" onchange="renderQuotation()" /> +৳500/mo VTS</label></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="qEmiBanner" style="margin-top:12px; padding:12px; background:var(--slash-anim); color:#fff; border-radius:10px; text-align:center;"></div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:10px;">
+              <button class="btn bp" onclick="saveQuoteHistory()">💾 Save History</button>
+              <button class="btn bn" onclick="printEl('qPaperPreview')">🖨 Print / Save PDF</button>
+              <button class="btn bo" onclick="downloadWord('qPaperPreview','OPUS_Quotation')">📄 Word</button>
+              <button class="btn bs" onclick="shareQuoteWA()">💬 WhatsApp</button>
+              <button class="btn br" onclick="shareQuoteEmail()">✉️ Email</button>
+            </div>
+            <div id="qHistoryBox" style="margin-top:12px;"></div>
+          </div>
+
+          <div>
+            <div id="qPaperPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-policy" class="sec">
+        <div class="card" style="margin-bottom:12px;">
+          <h3 style="color:var(--navy); margin-bottom:6px;" data-bn="📜 OPUS ফাইনাল সেলস পলিসি সার্কুলার (২৫.১১.২৬)" data-en="📜 OPUS Final Sales Policy Circular (25.11.26)">📜 OPUS ফাইনাল সেলস পলিসি সার্কুলার (২৫.১১.২৬)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn bp bsm policy-flt" onclick="renderPolicy('star_1t')">Changan Star (1 Ton)</button>
+            <button class="btn bo bsm policy-flt" onclick="renderPolicy('vr_28')">FAW Tiger VR-28</button>
+            <button class="btn bo bsm policy-flt" onclick="renderPolicy('vr_33')">FAW Tiger VR-33</button>
+            <button class="btn bo bsm policy-flt" onclick="renderPolicy('vh_33')">FAW Tiger VH-33</button>
+          </div>
+          <div class="tbl-wrap" style="margin-top:10px;" id="policyTableBox"></div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <h4 style="color:var(--navy); margin-bottom:8px;">🧮 Early Settlement 2% Calculator (HP)</h4>
+            <div class="fg">
+              <div><label>Running Month EMI</label><input type="number" id="esRun" value="46844" oninput="calcEarlySettlement()" /></div>
+              <div><label>Overdue Amount</label><input type="number" id="esDue" value="0" oninput="calcEarlySettlement()" /></div>
+              <div class="full"><label>Outstanding Principal</label><input type="number" id="esPrin" value="950000" oninput="calcEarlySettlement()" /></div>
+            </div>
+            <div id="esOut" style="margin-top:10px; padding:10px; background:var(--card2); border-radius:9px; font-weight:700;"></div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--g); margin-bottom:8px;">📋 Common Terms & Required Docs (6 Cheques)</h4>
+            <ul style="padding-left:18px; font-size:12px; line-height:1.6;">
+              <li><b>1st Installment:</b> Starts 45 days after vehicle delivery date.</li>
+              <li><b>HB / HP Benefit:</b> OPUS bears BRTA Registration (OPUS name), 1st-party Insurance, VTS install + 1st month fee (+৳500/mo from 2nd month).</li>
+              <li><b>Mandatory:</b> Signed MOU + <b>6 Cheques (5 Installment + 1 Security)</b>.</li>
+              <li><b>Customer & 2 Guarantors:</b> NID, photos, Bank Statement, Trade License, TIN/BIN, Guarantee MOU.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-greetings" class="sec">
+        <div class="card">
+          <h3 style="color:var(--g); margin-bottom:6px;" data-bn="👋 ১-বাই-১ স্মার্ট শুভেচ্ছা ও অফার সেন্ডার" data-en="👋 1-by-1 Smart Greeting Queue">👋 ১-বাই-১ স্মার্ট শুভেচ্ছা ও অফার সেন্ডার</h3>
+          <div class="fg" style="margin-bottom:10px;">
+            <div><label>Area Filter</label><input id="gArea" oninput="renderGreetings()" placeholder="Tejgaon / Savar" /></div>
+            <div><label>Template ({name} & {model})</label><select id="gTpl" onchange="applyGreetTemplate()"><option value="greet">Post-Visit Greeting</option><option value="offer">1 Lakh Discount + 0% Hybrid</option><option value="emi">20% DP + 12% Flat EMI</option></select></div>
+            <div class="full"><textarea id="gMsg" rows="3"></textarea></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn bs" onclick="startGreetQueue()">🚀 Start 1-by-1 Queue</button>
+            <button class="btn bp bsm" onclick="sendBulkSMS()">📱 Bulk SMS</button>
+            <button class="btn br bsm" onclick="sendBulkEmail()">✉️ Bulk Email</button>
+          </div>
+          <div id="greetQueueBox" style="display:none; padding:12px; border:2px solid var(--g); border-radius:10px; margin-bottom:10px;"></div>
+          <div id="greetList"></div>
+        </div>
+      </section>
+
+      <section id="sec-customers" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="cSearch" placeholder="🔍 Name / Phone / Area..." oninput="renderCust()" style="width:220px;" />
+            <select id="cFilter" onchange="renderCust()" style="width:140px;"><option value="">All Status</option><option>New</option><option>Hot</option><option>Warm</option><option>Follow-up</option><option>Closed-Won</option><option>Lost</option></select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn bo bsm" style="margin:0;cursor:pointer;">📂 Import CSV<input type="file" accept=".csv" onchange="importCustCsv(event)" style="display:none;" /></label>
+            <button class="btn bo bsm" onclick="exportCustCsv()">📊 Export CSV</button>
+            <button class="btn bp bsm" onclick="openCustModal()">+ Add Customer</button>
+          </div>
+        </div>
+        <div class="card tbl-wrap">
+          <table><thead><tr><th>Name & Org</th><th>Phone & Area</th><th>Vehicle & Status</th><th>Action</th></tr></thead><tbody id="cBody"></tbody></table>
+        </div>
+      </section>
+
+      <section id="sec-proofs" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div><strong>📍 Visit Proof & Smart Google Maps Pin Vault</strong></div>
+          <button class="btn bp bsm" onclick="openProofModal()">+ Log Visit Proof / Pin</button>
+        </div>
+        <div class="g3" id="pGrid"></div>
+      </section>
+
+      <section id="sec-vehicles" class="sec">
+        <div class="card" style="margin-bottom:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <strong>🚗 FAW & Changan Catalog</strong>
+          <button class="btn bp bsm" onclick="openVehModal()">+ Add Vehicle</button>
+        </div>
+        <div class="g3" id="vGrid"></div>
+      </section>
+
+      <section id="sec-ops" class="sec">
+        <div class="g2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>💳 Booking & Due Ledger</strong><button class="btn bp bsm" onclick="addSimpleOp('ledger')">+ Add</button></div>
+            <div id="ledgerList"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>⛽ TA/DA Expenses & Brokers</strong><button class="btn br bsm" onclick="addSimpleOp('exp')">+ Add</button></div>
+            <div id="expList"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h4 style="margin-bottom:8px;">🇨🇳 Daily WeChat / Management Report</h4>
+          <textarea id="wcReport" rows="6"></textarea>
+          <button class="btn bp bsm" style="margin-top:8px;" onclick="copyText($('wcReport').value)">📋 Copy Report</button>
+        </div>
+      </section>
+
+      <section id="sec-settings" class="sec">
+        <div class="g2">
+          <div class="card">
+            <h3 style="margin-bottom:10px;">👤 Profile & Official Quotation Signatory</h3>
+            <div class="fg">
+              <div><label>Executive Name</label><input id="pName" /></div>
+              <div><label>Role</label><input id="pRole" /></div>
+              <div><label>Phone</label><input id="pPhone" /></div>
+              <div><label>Email</label><input id="pEmail" /></div>
+              <div class="full"><label>Company</label><input id="pComp" /></div>
+              <div class="full"><label>Head Office Address</label><input id="pAddr" /></div>
+              <div class="full"><label>Workshop Address</label><input id="pWork" /></div>
+              <div><label>BIN</label><input id="pBin" /></div>
+              <div><label>TIN</label><input id="pTin" /></div>
+              <div><label>Signatory Name</label><input id="pSig" /></div>
+              <div><label>Signatory Title</label><input id="pSigT" /></div>
+              <div><label>4-Digit PIN</label><input type="password" maxlength="4" id="pPin" /></div>
+            </div>
+            <button class="btn bp" style="margin-top:10px;" onclick="saveProf()">💾 Save Settings</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px;">🔐 Backup & Sync Info</h3>
+            <p style="font-size:12.5px; color:var(--mut); margin-bottom:10px;">সব তথ্য আপনার ব্রাউজারে অটোমেটিক সেভ থাকে। ল্যাপটপ ও ফোনে ডাটা আদান-প্রদানের জন্য JSON ব্যাকআপ ব্যবহার করুন অথবা মোবাইল অ্যাপে Google Sign-In দিয়ে ক্লাউড সিঙ্ক ব্যবহার করুন।</p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn bs" onclick="exportJSON()">⬇ Download Backup (.JSON)</button>
+              <label style="margin:0;">Restore Backup (.json):<input type="file" accept=".json" onchange="importJSON(event)" style="margin-top:4px;" /></label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="mbd" id="mCust"><div class="mdl">
+  <div class="mhd"><h3>Customer Details</h3><button class="btn bo bsm" onclick="closeM('mCust')">✕</button></div>
+  <input type="hidden" id="cId" />
+  <div class="fg">
+    <div><label>Name *</label><input id="cName" /></div>
+    <div><label>Phone *</label><input id="cPhone" /></div>
+    <div><label>Designation</label><input id="cDesig" /></div>
+    <div><label>Organization</label><input id="cOrg" /></div>
+    <div><label>Email</label><input id="cEmail" /></div>
+    <div><label>Address / Location</label><input id="cLoc" /></div>
+    <div><label>Preferred Vehicle</label><input id="cModel" placeholder="Changan V5 11-Seater" /></div>
+    <div><label>Status</label><select id="cStat"><option>New</option><option>Hot</option><option>Warm</option><option>Follow-up</option><option>Closed-Won</option><option>Lost</option></select></div>
+    <div><label>Follow-up Date</label><input type="date" id="cFdate" /></div>
+    <div class="full"><label>Notes</label><textarea id="cNotes" rows="2"></textarea></div>
+  </div>
+  <div style="text-align:right; margin-top:12px;"><button class="btn bp" onclick="saveCust()">💾 Save</button></div>
+</div></div>
+
+<div class="mbd" id="mProof"><div class="mdl">
+  <div class="mhd"><h3>📍 Visit Proof & Smart Google Maps Pin</h3><button class="btn bo bsm" onclick="closeM('mProof')">✕</button></div>
+  <div class="fg">
+    <div><label>Customer Name *</label><input id="prName" /></div>
+    <div><label>Phone</label><input id="prPhone" /></div>
+    <div class="full"><label>Vehicle Model</label><input id="prVeh" value="Changan V5" /></div>
+    <div class="full" style="background:var(--card2); padding:10px; border-radius:10px; border:1px solid var(--bdr);">
+      <label>Paste Google Maps Link (Laptop/Mobile) or Coordinates (23.81, 90.41)</label>
+      <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+        <input id="prPasteLink" placeholder="https://www.google.com/maps/... or https://maps.app.goo.gl/... or 23.81,90.41" style="flex:1;" />
+        <button type="button" class="btn bn bsm" onclick="parseMapLinkInput()">🔗 Extract Pin</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+        <button type="button" class="btn bp bsm" onclick="getLiveGPS()">📡 Live GPS</button>
+        <input id="prOsmQuery" placeholder="Search Bangladesh area (e.g. Savar, Tejgaon)" style="flex:1;" />
+        <button type="button" class="btn br bsm" onclick="searchOSM()">🔍 Search Area</button>
+      </div>
+      <div id="leafletMap"></div>
+      <input id="prLoc" placeholder="Resolved Address / Place Label" />
+      <div id="gpsStatus" style="font-size:11px; color:var(--g); margin-top:4px;">Click map to drop pin or paste link above.</div>
+    </div>
+    <div class="full"><label>Notes</label><textarea id="prNotes" rows="2"></textarea></div>
+  </div>
+  <div style="display:flex; justify-content:space-between; margin-top:12px;">
+    <button class="btn bo" onclick="openResolvedMap()">🗺 Open in Google Maps</button>
+    <button class="btn bp" onclick="saveProof()">💾 Save Visit Proof</button>
+  </div>
+</div></div>
+
+<div class="mbd" id="mVeh"><div class="mdl">
+  <div class="mhd"><h3>Add Vehicle</h3><button class="btn bo bsm" onclick="closeM('mVeh')">✕</button></div>
+  <div class="fg">
+    <div><label>Brand *</label><input id="vBrand" value="Changan" /></div>
+    <div><label>Model *</label><input id="vModel" /></div>
+    <div><label>Cash Price (BDT)</label><input type="number" id="vCash" /></div>
+    <div><label>Regular Price (BDT)</label><input type="number" id="vReg" /></div>
+    <div class="full"><label>Specs Summary</label><textarea id="vSpecs" rows="2"></textarea></div>
+  </div>
+  <div style="text-align:right; margin-top:12px;"><button class="btn bp" onclick="saveVeh()">💾 Save</button></div>
+</div></div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORE_KEY = "opus_salespro_v10_data";
+
+const POLICY_ROWS = [
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HB_12", modeName:"HB 12m (35% DP, 0%)", rate:"0%", mo:12, price:1550000, dp:542500, dpPct:35, emi:83958, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HB_18", modeName:"HB 18m (40% DP, 0%)", rate:"0%", mo:18, price:1550000, dp:620000, dpPct:40, emi:51666, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HB_24", modeName:"HB 24m (40% DP, 0%)", rate:"0%", mo:24, price:1550000, dp:620000, dpPct:40, emi:38750, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HB_24_SPECIAL", modeName:"HB Special 24m (30% DP, +1L)", rate:"0%", mo:24, price:1650000, dp:495000, dpPct:30, emi:48125, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HP_36", modeName:"HP 36m (20% DP, 12% Flat)", rate:"12% Flat", mo:36, price:1550000, dp:310000, dpPct:20, emi:46844, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"HP_48", modeName:"HP 48m (20% DP, 12% Flat)", rate:"12% Flat", mo:48, price:1550000, dp:310000, dpPct:20, emi:38233, dealer:50000, broker:30000 },
+  { key:"star_1t", name:"Changan Star Pickup (1 Ton)", mode:"CASH", modeName:"Cash Sale", rate:"—", mo:0, price:1450000, dp:1450000, dpPct:100, emi:0, dealer:50000, broker:30000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HB_12", modeName:"HB 12m (35% DP, 0%)", rate:"0%", mo:12, price:2750000, dp:962500, dpPct:35, emi:148958, dealer:85000, broker:50000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HB_18", modeName:"HB 18m (40% DP, 0%)", rate:"0%", mo:18, price:2750000, dp:1100000, dpPct:40, emi:91666, dealer:85000, broker:50000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HB_24", modeName:"HB 24m (40% DP, 0%)", rate:"0%", mo:24, price:2750000, dp:1100000, dpPct:40, emi:68750, dealer:85000, broker:50000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HB_24_SPECIAL", modeName:"HB Special 24m (30% DP, +1L)", rate:"0%", mo:24, price:2850000, dp:855000, dpPct:30, emi:83125, dealer:85000, broker:50000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HP_36", modeName:"HP 36m (20% DP, 12% Flat)", rate:"12% Flat", mo:36, price:2750000, dp:550000, dpPct:20, emi:83111, dealer:70000, broker:40000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"HP_48", modeName:"HP 48m (20% DP, 12% Flat)", rate:"12% Flat", mo:48, price:2750000, dp:550000, dpPct:20, emi:67833, dealer:70000, broker:40000 },
+  { key:"vr_28", name:"FAW Tiger VR-28", mode:"CASH", modeName:"Cash Sale", rate:"—", mo:0, price:2650000, dp:2650000, dpPct:100, emi:0, dealer:100000, broker:60000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HB_12", modeName:"HB 12m (35% DP, 0%)", rate:"0%", mo:12, price:2950000, dp:1032500, dpPct:35, emi:159791, dealer:85000, broker:50000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HB_18", modeName:"HB 18m (40% DP, 0%)", rate:"0%", mo:18, price:2950000, dp:1180000, dpPct:40, emi:98333, dealer:85000, broker:50000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HB_24", modeName:"HB 24m (40% DP, 0%)", rate:"0%", mo:24, price:2950000, dp:1180000, dpPct:40, emi:73750, dealer:85000, broker:50000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HB_24_SPECIAL", modeName:"HB Special 24m (30% DP, +1L)", rate:"0%", mo:24, price:3050000, dp:915000, dpPct:30, emi:88958, dealer:85000, broker:50000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HP_36", modeName:"HP 36m (20% DP, 12% Flat)", rate:"12% Flat", mo:36, price:2950000, dp:590000, dpPct:20, emi:89156, dealer:70000, broker:40000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"HP_48", modeName:"HP 48m (20% DP, 12% Flat)", rate:"12% Flat", mo:48, price:2950000, dp:590000, dpPct:20, emi:72766, dealer:70000, broker:40000 },
+  { key:"vr_33", name:"FAW Tiger VR-33", mode:"CASH", modeName:"Cash Sale", rate:"—", mo:0, price:2850000, dp:2850000, dpPct:100, emi:0, dealer:100000, broker:60000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HB_12", modeName:"HB 12m (35% DP, 0%)", rate:"0%", mo:12, price:3750000, dp:1312500, dpPct:35, emi:203125, dealer:85000, broker:50000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HB_18", modeName:"HB 18m (40% DP, 0%)", rate:"0%", mo:18, price:3750000, dp:1500000, dpPct:40, emi:125000, dealer:85000, broker:50000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HB_24", modeName:"HB 24m (40% DP, 0%)", rate:"0%", mo:24, price:3750000, dp:1500000, dpPct:40, emi:93750, dealer:85000, broker:50000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HB_24_SPECIAL", modeName:"HB Special 24m (30% DP, +1L)", rate:"0%", mo:24, price:3850000, dp:1155000, dpPct:30, emi:112292, dealer:85000, broker:50000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HP_36", modeName:"HP 36m (20% DP, 12% Flat)", rate:"12% Flat", mo:36, price:3750000, dp:750000, dpPct:20, emi:113333, dealer:70000, broker:40000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"HP_48", modeName:"HP 48m (20% DP, 12% Flat)", rate:"12% Flat", mo:48, price:3750000, dp:750000, dpPct:20, emi:92500, dealer:70000, broker:40000 },
+  { key:"vh_33", name:"FAW Tiger VH-33", mode:"CASH", modeName:"Cash Sale", rate:"—", mo:0, price:3650000, dp:3650000, dpPct:100, emi:0, dealer:100000, broker:60000 }
+];
+
+const DEFAULT_VEHICLES = [
+  { id:"v_kycv5", brand:"Changan", model:"V5 11-Seater Microbus", cash:2550000, reg:2650000, disc:100000, engine:"1.5L, 4-Cylinder, JL473QH (Gasoline)", power:"78.5 kW (≈106 HP) / 141 Nm", trans:"5-Speed Manual", ac:"Dual AC (Front & Rear)", tyre:"195/65 R15", tank:"43 Liters", wb:"2,930 mm", gc:"176 mm", dim:"4,495 × 1,680 × 1,990 mm", brake:"Front Ventilated Disc / Rear Drum, ABS", seat:"11 Seater Passenger Van", warranty:"3 Years or 150,000 KM, whichever comes first, covering Engine, Gearbox and Differential.", service:"4 scheduled free services at 2,500 KM / 3 Months, 5,000 KM / 6 Months, 7,500 KM / 9 Months and 10,000 KM / 12 Months. Each service includes air filter, fuel filter, oil filter, engine oil and labour charges, free of cost." },
+  { id:"v_star1t", brand:"Changan", model:"Star Pickup (1 Ton)", cash:1450000, reg:1550000, disc:100000, engine:"1.25L, 4-Cylinder, JL473Q (Gasoline)", power:"72 kW (≈96 HP)", trans:"5-Speed Manual, Power Steering", ac:"Cabin Blower / AC Option", tyre:"175/70 R14LT", tank:"45 Liters", wb:"2,900 mm", gc:"175 mm", dim:"Cargo 2,750 × 1,500 × 370 mm (1,080 kg)", brake:"Front Disc / Rear Drum", seat:"2 Seaters", warranty:"2 Years or 80,000 KM, covering Engine, Gearbox and Differential.", service:"6 scheduled free services (every 5,000 KM up to 30,000 KM)." },
+  { id:"v_kycv7", brand:"Changan", model:"KYC V7 (14-Seater)", cash:2600000, reg:2700000, disc:100000, engine:"1.6L DAM16KR (Gasoline)", power:"90 kW / 158 Nm", trans:"5-Speed Manual", ac:"Dual AC", tyre:"195/65 R15", tank:"45 Liters", wb:"3,050 mm", gc:"180 mm", dim:"4,800 × 1,680 × 1,990 mm", brake:"Front Disc / Rear Drum, ABS", seat:"14 Seater Passenger Van", warranty:"3 Years or 100,000 KM", service:"4 scheduled free services." },
+  { id:"v_vr28", brand:"FAW", model:"Tiger VR-28", cash:2650000, reg:2750000, disc:100000, engine:"FAW Heavy Duty Commercial Diesel", power:"High-Torque Diesel", trans:"5/6-Speed Manual", ac:"Cabin Ventilation", tyre:"7.00R16", tank:"120 Liters", wb:"2,800 mm", gc:"210 mm", dim:"Commercial Cargo Chassis", brake:"Air-Assisted / Dual Circuit", seat:"3 Seaters", warranty:"2 Years or 100,000 KM", service:"4 scheduled free services." },
+  { id:"v_vr33", brand:"FAW", model:"Tiger VR-33", cash:2850000, reg:2950000, disc:100000, engine:"FAW Heavy Duty Turbo Diesel", power:"High-Torque Diesel", trans:"6-Speed Manual", ac:"Cabin Ventilation", tyre:"7.50R16", tank:"130 Liters", wb:"3,300 mm", gc:"220 mm", dim:"Long-Deck Cargo Chassis", brake:"Full Air Brake", seat:"3 Seaters", warranty:"2 Years or 100,000 KM", service:"4 scheduled free services." },
+  { id:"v_vh33", brand:"FAW", model:"Tiger VH-33", cash:3650000, reg:3750000, disc:100000, engine:"FAW Heavy-Duty Diesel", power:"Heavy Load Torque", trans:"6-Speed Manual", ac:"Cabin Ventilation", tyre:"8.25R16", tank:"150 Liters", wb:"3,300+ mm", gc:"230 mm", dim:"Heavy-Duty Cargo Chassis", brake:"Full Air + Exhaust Brake", seat:"3 Seaters", warranty:"2 Years or 100,000 KM", service:"4 scheduled free services." }
+];
+
+let DB = loadDB();
+let currentLat = 23.8295, currentLng = 90.4176, currentMapUrl = "", hasCoords = false, lMap = null, lMarker = null;
+let queueList = [], queueIdx = 0;
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    lang: "bn",
+    dark: false,
+    profile: {
+      name: "ফয়সাল ভূঁইয়া", role: "জুনিয়র সেলস এক্সিকিউটিভ", phone: "+8801671-731422",
+      email: "opinlibd@gmail.com", company: "OPUS INTERNATIONAL LTD.",
+      addr: "House # 26, Road #4, Nikunja-1, Dhaka",
+      workshop: "167/40 Kalshi, Manikdi, Matikata Road, Mirpur, Dhaka",
+      bin: "0066217110401", tin: "232279764417",
+      sigName: "Md. Muhibbullah Ansari", sigTitle: "Manager", pin: ""
+    },
+    customers: [
+      { id:"c_sample1", name:"Founding Chairman & Managing Director", desig:"Founding Chairman & Managing Director", org:"Averroes International School", phone:"+8801700000000", email:"", loc:"House No – 7/16, Block – B, Lalmatia, Mohammadpur, Dhaka- 1207", model:"Changan V5 11-Seater Microbus", status:"Hot", fdate:"", notes:"Sample Averroes Quotation Contact", sent:false }
+    ],
+    quotations: [],
+    proofs: [],
+    vehicles: JSON.parse(JSON.stringify(DEFAULT_VEHICLES)),
+    ops: []
+  };
+}
+function saveDB() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch(e) {}
+  refreshStats();
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+function formatBdt(n) {
+  const s = String(Math.max(0, Math.round(Number(n) || 0)));
+  if (s.length <= 3) return s;
+  const last3 = s.slice(-3);
+  let rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  return rest + "," + last3;
+}
+function amountWords(n) {
+  n = Math.round(Number(n) || 0);
+  if (n <= 0) return "Zero Taka Only";
+  const u = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const t = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const two = x => x < 20 ? u[x] : t[Math.floor(x/10)] + (x%10 ? "-"+u[x%10] : "");
+  const three = x => (Math.floor(x/100) ? u[Math.floor(x/100)]+" Hundred " : "") + two(x%100);
+  let parts = [];
+  const cr = Math.floor(n / 10000000); n %= 10000000;
+  const lk = Math.floor(n / 100000); n %= 100000;
+  const th = Math.floor(n / 1000); const rem = n % 1000;
+  if (cr) parts.push(two(cr) + " Crore");
+  if (lk) parts.push(two(lk) + " Lakh");
+  if (th) parts.push(two(th) + " Thousand");
+  if (rem) parts.push(three(rem).trim());
+  return parts.join(" ") + " Taka Only";
+}
+
+function goTab(tab) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+  $("sec-" + tab).classList.add("active");
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "quotation") { populateCustomerPicker(); renderQuotation(); }
+  if (tab === "policy") renderPolicy("star_1t");
+  if (tab === "greetings") { applyGreetTemplate(); renderGreetings(); }
+  if (tab === "customers") renderCust();
+  if (tab === "proofs") renderProofs();
+  if (tab === "vehicles") renderVeh();
+  if (tab === "ops") renderOps();
+}
+
+function toggleLang() {
+  DB.lang = DB.lang === "bn" ? "en" : "bn";
+  applyLang(); saveDB();
+}
+function applyLang() {
+  const isBn = DB.lang === "bn";
+  $("langBtn").textContent = isBn ? "🌐 English" : "🌐 বাংলা";
+  document.querySelectorAll("[data-bn]").forEach(el => {
+    el.textContent = isBn ? el.dataset.bn : el.dataset.en;
+  });
+  $("heroWelcome").textContent = (isBn ? "আসসালামু আলাইকুম, " : "Assalamu Alaikum, ") + DB.profile.name;
+}
+function toggleDark() {
+  DB.dark = !DB.dark;
+  document.documentElement.setAttribute("data-theme", DB.dark ? "dark" : "light");
+  saveDB();
+}
+function checkPin() {
+  if ($("pinUnlockInput").value === DB.profile.pin) $("pinLockScreen").classList.remove("open");
+  else toast("Wrong PIN");
+}
+
+function populateCustomerPicker() {
+  const sel = $("qCustPicker");
+  sel.innerHTML = `<option value="">-- Select Customer / কাস্টমার বাছাই --</option>` +
+    DB.customers.map(c => `<option value="${c.id}">${c.name}${c.org ? " ("+c.org+")" : ""} — ${c.phone}</option>`).join("");
+}
+function pickCustomerForQuote(cid) {
+  const c = DB.customers.find(x => x.id === cid);
+  if (!c) return;
+  $("qCustName").value = c.name || "";
+  $("qCustDesig").value = c.desig || c.name || "";
+  $("qCustOrg").value = c.org || "";
+  $("qCustPhone").value = c.phone || "";
+  $("qCustEmail").value = c.email || "";
+  $("qCustAddr").value = c.loc || "";
+  if (c.model) {
+    const match = DB.vehicles.find(v => (v.brand+" "+v.model).toLowerCase().includes(c.model.toLowerCase()) || c.model.toLowerCase().includes(v.model.toLowerCase()));
+    if (match) { $("qVehSel").value = match.id; onQuoteVehChange(); }
+  }
+  renderQuotation();
+  toast("Customer auto-filled into Quotation!");
+}
+function clearQuoteCustomer() {
+  ["qCustName","qCustDesig","qCustOrg","qCustPhone","qCustEmail","qCustAddr"].forEach(id => $(id).value = "");
+  $("qCustPicker").value = "";
+  renderQuotation();
+}
+
+function populateVehicleSelect() {
+  $("qVehSel").innerHTML = DB.vehicles.map(v => `<option value="${v.id}">${v.brand} ${v.model} (Cash: ৳${formatBdt(v.cash)})</option>`).join("");
+}
+function onQuoteVehChange() {
+  const v = DB.vehicles.find(x => x.id === $("qVehSel").value) || DB.vehicles[0];
+  if (!v) return;
+  const mode = $("qModeSel").value;
+  const row = POLICY_ROWS.find(r => (v.brand+" "+v.model).toLowerCase().includes(r.name.split(" ")[1].toLowerCase()) && r.mode === mode);
+  if (row) {
+    $("qPrice").value = row.price; $("qDisc").value = 0;
+  } else {
+    $("qPrice").value = mode === "CASH" ? (v.reg || v.cash) : (v.reg || v.cash);
+    $("qDisc").value = mode === "CASH" ? (v.disc || 0) : 0;
+  }
+  renderQuotation();
+}
+function onQuoteModeChange() {
+  const m = $("qModeSel").value;
+  $("qInstallBox").style.display = m === "CASH" ? "none" : "block";
+  const defaults = { HB_12:[35,12,0], HB_18:[40,18,0], HB_24:[40,24,0], HB_24_SPECIAL:[30,24,0], HP_36:[20,36,12], HP_48:[20,48,12], CUSTOM:[25,24,10] };
+  if (defaults[m]) {
+    $("qDpPct").value = defaults[m][0]; $("qMonths").value = defaults[m][1]; $("qRate").value = defaults[m][2];
+  }
+  onQuoteVehChange();
+}
+
+function renderQuotation() {
+  const v = DB.vehicles.find(x => x.id === $("qVehSel").value) || DB.vehicles[0];
+  const qty = Math.max(1, Number($("qQty").value) || 1);
+  const regTotal = (Number($("qPrice").value) || 0) * qty;
+  const discTotal = (Number($("qDisc").value) || 0) * qty;
+  const finalTotal = Math.max(0, regTotal - discTotal);
+  const mode = $("qModeSel").value;
+  const dpPct = Number($("qDpPct").value) || 0;
+  const months = Number($("qMonths").value) || 0;
+  const rate = Number($("qRate").value) || 0;
+  const vts = $("qVts").checked ? 500 : 0;
+
+  let dpAmt = finalTotal, emiAmt = 0;
+  if (mode !== "CASH" && months > 0) {
+    dpAmt = Math.round(finalTotal * dpPct / 100);
+    const prin = Math.max(0, finalTotal - dpAmt);
+    const interest = Math.round(prin * (rate / 100) * (months / 12));
+    emiAmt = Math.round((prin + interest) / months) + vts;
+    $("qEmiBanner").innerHTML = `<div>Monthly EMI (${months} mo): <b>BDT ${formatBdt(emiAmt)}</b></div><small>DP (${dpPct}%): BDT ${formatBdt(dpAmt)} | Final: BDT ${formatBdt(finalTotal)}</small>`;
+  } else {
+    $("qEmiBanner").innerHTML = `<div>Final Cash Price: <b>BDT ${formatBdt(finalTotal)}</b></div><small>${amountWords(finalTotal)}</small>`;
+  }
+
+  const p = DB.profile;
+  const desig = $("qCustDesig").value.trim() || $("qCustName").value.trim() || "Valued Customer";
+  const org = $("qCustOrg").value.trim();
+  const addr = $("qCustAddr").value.trim();
+  const phone = $("qCustPhone").value.trim();
+  const specTitle = `Brand-New ${v.brand} ${v.model}`;
+
+  $("qPaperPreview").innerHTML = `
+  <div class="opus-paper">
+    <div class="opus-hd">
+      <div><div class="opus-logo">OPUS</div><div class="opus-sub">INTERNATIONAL LTD.</div></div>
+      <div style="text-align:right; font-size:11px;">
+        <div>📞 ${p.phone}</div><div>✉️ ${p.email}</div><div>📍 ${p.addr}</div>
+      </div>
+    </div>
+    <div style="text-align:center; font-weight:800; font-size:14px; margin-bottom:10px;">PRICE QUOTATION</div>
+    <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:10px;">
+      <span>Date: ${$("qDate").value}</span><span>Ref. No.: ${$("qRefNo").value}</span>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div><b>To,</b></div><div><b>${desig}</b></div>
+      ${org ? `<div>${org}</div>` : ""}
+      ${addr ? `<div>${addr}</div>` : ""}
+      ${phone ? `<div>Phone: ${phone}</div>` : ""}
+    </div>
+    <div style="font-weight:800; text-decoration:underline; margin-bottom:8px;">Subject: Price Quotation for ${specTitle}</div>
+    <p style="margin-bottom:10px;"><b>Dear Sir,</b><br>With reference to your requirement for the supply of <b>${String(qty).padStart(2,"0")}</b> unit of ${specTitle}, we are pleased to submit our price quotation for your kind consideration. The vehicle will be supplied as per the standard specification and terms stated below, subject to vehicle availability at the time of order confirmation.</p>
+
+    <b>1. VEHICLE DETAILS</b>
+    <table class="opus-tbl">
+      <tr><th>Brand / Model</th><th>Specification</th><th>Key Detail</th><th>Specification</th></tr>
+      <tr><td><b>Brand / Model</b></td><td>${v.brand} ${v.model}</td><td><b>Seating Capacity</b></td><td>${v.seat || "Standard"}</td></tr>
+      <tr><td><b>Engine</b></td><td>${v.engine || ""}</td><td><b>Max. Power / Torque</b></td><td>${v.power || ""}</td></tr>
+      <tr><td><b>Transmission</b></td><td>${v.trans || ""}</td><td><b>Air Conditioning</b></td><td>${v.ac || ""}</td></tr>
+      <tr><td><b>Tyre Size</b></td><td>${v.tyre || ""}</td><td><b>Fuel Tank</b></td><td>${v.tank || ""}</td></tr>
+      <tr><td><b>Wheelbase</b></td><td>${v.wb || ""}</td><td><b>Ground Clearance</b></td><td>${v.gc || ""}</td></tr>
+      <tr><td><b>Dimensions</b></td><td>${v.dim || ""}</td><td><b>Braking</b></td><td>${v.brake || ""}</td></tr>
+    </table>
+
+    <b>2. PRICE OFFER</b>
+    <table class="opus-tbl">
+      <tr><th>Description</th><th style="width:60px;">Qty.</th><th style="width:150px; text-align:right;">Amount (BDT)</th></tr>
+      <tr><td>${v.brand} ${v.model} (Regular Price)</td><td>${String(qty).padStart(2,"0")}</td><td style="text-align:right;">${formatBdt(regTotal)}.00</td></tr>
+      ${discTotal > 0 ? `<tr><td>Special Discount</td><td>-</td><td style="text-align:right;">${formatBdt(discTotal)}.00</td></tr>` : ""}
+      <tr><td><b>Final Vehicle Price</b></td><td></td><td class="hl-yellow" style="text-align:right;">${formatBdt(finalTotal)}.00</td></tr>
+      ${mode !== "CASH" && months > 0 ? `<tr><td colspan="2"><b>Plan:</b> ${mode} (${dpPct}% DP: BDT ${formatBdt(dpAmt)} | ${rate}% Flat)</td><td style="text-align:right;"><b>EMI: ${formatBdt(emiAmt)}/mo</b></td></tr>` : ""}
+    </table>
+    <div style="font-weight:700; margin-bottom:2px;">Total Quoted Price: BDT ${formatBdt(finalTotal)}.00 (${amountWords(finalTotal)})</div>
+    <div style="font-weight:700; margin-bottom:10px;">Quoted price is INCLUSIVE of applicable VAT & TAX.</div>
+
+    <b>3. WARRANTY & FREE SERVICE</b>
+    <div style="margin:5px 0 10px 0;">
+      <div class="hl-yellow" style="padding:3px 6px; margin-bottom:3px;">Warranty: ${v.warranty}</div>
+      <div class="hl-yellow" style="padding:3px 6px;">Free Service: ${v.service}</div>
+    </div>
+
+    <b>4. COMMERCIAL TERMS & CONDITIONS</b>
+    <ol style="padding-left:18px; margin:4px 0 10px 0;">
+      <li>Delivery: Within 7–15 working days upon receipt of full payment or approved PO and required payment clearance.</li>
+      <li>Registration, comprehensive insurance and statutory charges are excluded. Outside Dhaka Metropolitan Area may attract BDT 10,000.</li>
+      <li>Additional accessories or customization will be quoted separately.</li>
+      <li>Government taxes, duties or statutory charges changed after quotation date shall apply accordingly.</li>
+      <li>Offer validity: ${$("qValid").value || "7 days"}, subject to vehicle availability.</li>
+    </ol>
+
+    <b>5. PAYMENT</b>
+    <p>Payment should be made in favor of <b>${p.company}</b> as per agreed payment terms.</p>
+    <p style="text-align:center; font-style:italic; margin:12px 0;">We look forward to your valued confirmation.</p>
+    <div style="text-align:right; margin-bottom:6px;">
+      <b>${p.sigName}</b><br>${p.sigTitle}<br><b>${p.company}</b>
+    </div>
+    <div class="opus-footer">
+      Workshop: ${p.workshop}<br>
+      VAT Registration Number (BIN): ${p.bin} | Tax Identification Number (TIN): ${p.tin}
+    </div>
+  </div>`;
+  renderQuoteHistory();
+}
+
+function saveQuoteHistory() {
+  const v = DB.vehicles.find(x => x.id === $("qVehSel").value) || DB.vehicles[0];
+  const qty = Math.max(1, Number($("qQty").value) || 1);
+  const total = Math.max(0, (Number($("qPrice").value)||0)*qty - (Number($("qDisc").value)||0)*qty);
+  DB.quotations.unshift({
+    id: "q_"+Date.now(), ref: $("qRefNo").value, date: $("qDate").value,
+    cust: $("qCustName").value || $("qCustDesig").value || "Valued Customer",
+    veh: v.brand + " " + v.model, total
+  });
+  saveDB(); renderQuoteHistory(); toast("Quotation saved to history!");
+}
+function renderQuoteHistory() {
+  $("qHistoryBox").innerHTML = DB.quotations.slice(0,5).map(q =>
+    `<div style="padding:7px; border:1px solid var(--bdr); border-radius:8px; margin-bottom:5px; font-size:12px; display:flex; justify-content:space-between;">
+      <span><b>${q.cust}</b> • ${q.veh} (৳${formatBdt(q.total)})</span><small>${q.ref}</small>
+    </div>`
+  ).join("");
+}
+
+function renderPolicy(key) {
+  const rows = POLICY_ROWS.filter(r => r.key === key);
+  $("policyTableBox").innerHTML = `<table><thead><tr><th>Sales Mode</th><th>Interest</th><th>Months</th><th>Sale Price</th><th>Down Payment</th><th>Monthly EMI</th><th>Dealer / Broker</th><th>Action</th></tr></thead><tbody>` +
+    rows.map(r => `<tr>
+      <td><b>${r.modeName}</b></td><td>${r.rate}</td><td>${r.mo}</td>
+      <td>৳${formatBdt(r.price)}</td><td>৳${formatBdt(r.dp)} (${r.dpPct}%)</td>
+      <td><b>${r.emi ? "৳"+formatBdt(r.emi) : "One-time"}</b></td>
+      <td>৳${formatBdt(r.dealer)} / ৳${formatBdt(r.broker)}</td>
+      <td><button class="btn bn bsm" onclick="usePolicyRow('${r.key}','${r.mode}')">Use Quote</button></td>
+    </tr>`).join("") + `</tbody></table>`;
+}
+function usePolicyRow(key, mode) {
+  const r = POLICY_ROWS.find(x => x.key === key && x.mode === mode);
+  if (!r) return;
+  const v = DB.vehicles.find(x => (x.brand+" "+x.model).toLowerCase().includes(r.name.split(" ")[1].toLowerCase()));
+  if (v) $("qVehSel").value = v.id;
+  $("qModeSel").value = r.mode;
+  onQuoteModeChange();
+  $("qPrice").value = r.price; $("qDisc").value = 0;
+  $("qDpPct").value = r.dpPct; $("qMonths").value = r.mo;
+  goTab("quotation");
+  toast("Policy terms applied to Quotation!");
+}
+function calcEarlySettlement() {
+  const run = Number($("esRun").value)||0, due = Number($("esDue").value)||0, prin = Number($("esPrin").value)||0;
+  const fee = Math.round(prin * 0.02);
+  $("esOut").innerHTML = `2% Early Fee: ৳${formatBdt(fee)}<br>Total Settlement Payable: <span style="color:var(--g);">৳${formatBdt(run+due+prin+fee)}</span>`;
+}
+
+function initMap(lat, lng, label) {
+  currentLat = lat; currentLng = lng; hasCoords = true;
+  if (!$("leafletMap")) return;
+  if (!lMap) {
+    lMap = L.map("leafletMap").setView([lat, lng], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(lMap);
+    lMap.on("click", e => setMapPin(e.latlng.lat, e.latlng.lng, "Custom Map Pin"));
+  } else {
+    lMap.setView([lat, lng], 15);
+  }
+  setMapPin(lat, lng, label);
+}
+function setMapPin(lat, lng, label) {
+  currentLat = lat; currentLng = lng; hasCoords = true;
+  if (!lMarker && lMap) lMarker = L.marker([lat, lng]).addTo(lMap);
+  else if (lMarker) lMarker.setLatLng([lat, lng]);
+  if (lMarker && label) lMarker.bindPopup(label).openPopup();
+  $("gpsStatus").textContent = `Pin Ready: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
+async function parseMapLinkInput() {
+  const raw = $("prPasteLink").value.trim();
+  if (!raw) return;
+  currentMapUrl = raw;
+  const rawMatch = raw.match(/^\s*(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
+  const protoMatch = raw.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+  const atMatch = raw.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+  const qMatch = raw.match(/[?&](?:q|query|ll)=(-?\d{1,2}\.\d+)(?:%2C|,|\+)(-?\d{1,3}\.\d+)/i);
+  const m = protoMatch || atMatch || qMatch || rawMatch;
+  if (m) {
+    const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+    const placeMatch = raw.match(/\/maps\/place\/([^/@?#]+)/);
+    const label = placeMatch ? decodeURIComponent(placeMatch[1].replace(/\+/g, " ")) : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    $("prLoc").value = label;
+    initMap(lat, lng, label);
+    toast("Google Maps Pin Extracted!");
+    return;
+  }
+  $("prLoc").value = raw.includes("http") ? "Copied Google Maps Link" : raw;
+  $("gpsStatus").textContent = "Short URL saved — click 'Open in Google Maps' to view or type coordinates / area search.";
+  toast("Link saved! Use 'Open in Google Maps' or area search for exact preview.");
+}
+function getLiveGPS() {
+  if (!navigator.geolocation) { toast("Geolocation not supported"); return; }
+  $("gpsStatus").textContent = "Getting GPS...";
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: lat, longitude: lng } = pos.coords;
+    currentMapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+    $("prLoc").value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    initMap(lat, lng, "Current GPS Location");
+  }, () => toast("Enable Location permission in browser."));
+}
+async function searchOSM() {
+  const q = $("prOsmQuery").value.trim();
+  if (!q) return;
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=bd&limit=1&q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (data && data[0]) {
+      const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
+      $("prLoc").value = data[0].display_name;
+      currentMapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      initMap(lat, lng, data[0].display_name);
+    } else toast("Area not found on OSM");
+  } catch (e) { toast("Search failed offline"); }
+}
+function openResolvedMap() {
+  if (hasCoords) window.open(`https://www.google.com/maps/search/?api=1&query=${currentLat},${currentLng}`, "_blank");
+  else if (currentMapUrl) window.open(currentMapUrl, "_blank");
+  else if ($("prLoc").value) window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent($("prLoc").value)}`, "_blank");
+}
+
+function openProofModal() {
+  $("mProof").classList.add("open");
+  setTimeout(() => initMap(23.8295, 90.4176, "OPUS Nikunja-1"), 200);
+}
+function saveProof() {
+  const name = $("prName").value.trim();
+  if (!name) { toast("Customer name required"); return; }
+  DB.proofs.unshift({
+    id: "pr_"+Date.now(), name, phone: $("prPhone").value, veh: $("prVeh").value,
+    loc: $("prLoc").value, url: currentMapUrl || $("prPasteLink").value, lat: currentLat, lng: currentLng,
+    hasCoords, date: new Date().toISOString().slice(0,10), notes: $("prNotes").value
+  });
+  saveDB(); closeM("mProof"); renderProofs(); toast("Visit Proof Saved!");
+}
+function renderProofs() {
+  $("pGrid").innerHTML = DB.proofs.map(p => `<div class="card">
+    <div style="display:flex;justify-content:space-between;"><b>${p.name}</b><span class="badge">${p.date}</span></div>
+    <div style="font-size:12px;color:var(--mut);margin:4px 0;">${p.veh} • ${p.loc}</div>
+    ${p.hasCoords ? `<div style="font-size:11px;color:var(--g);">GPS: ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div>` : ""}
+    <div style="margin-top:8px;display:flex;gap:6px;">
+      <button class="btn bo bsm" onclick="window.open('${p.hasCoords ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` : (p.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc)}`)}','_blank')">🗺 Open Maps</button>
+      <button class="btn br bsm" onclick="DB.proofs=DB.proofs.filter(x=>x.id!=='${p.id}');saveDB();renderProofs();">🗑</button>
+    </div>
+  </div>`).join("") || `<div class="card">No Visit Proofs logged yet.</div>`;
+}
+
+function openCustModal(cId) {
+  const c = DB.customers.find(x => x.id === cId);
+  $("cId").value = c ? c.id : "";
+  $("cName").value = c ? c.name : ""; $("cPhone").value = c ? c.phone : "";
+  $("cDesig").value = c ? (c.desig||"") : ""; $("cOrg").value = c ? (c.org||"") : "";
+  $("cEmail").value = c ? (c.email||"") : ""; $("cLoc").value = c ? (c.loc||"") : "";
+  $("cModel").value = c ? (c.model||"") : ""; $("cStat").value = c ? (c.status||"New") : "New";
+  $("cFdate").value = c ? (c.fdate||"") : ""; $("cNotes").value = c ? (c.notes||"") : "";
+  $("mCust").classList.add("open");
+}
+function saveCust() {
+  const name = $("cName").value.trim(), phone = $("cPhone").value.trim();
+  if (!name || !phone) { toast("Name and Phone required"); return; }
+  const id = $("cId").value || ("c_"+Date.now());
+  const obj = { id, name, phone, desig: $("cDesig").value, org: $("cOrg").value, email: $("cEmail").value, loc: $("cLoc").value, model: $("cModel").value, status: $("cStat").value, fdate: $("cFdate").value, notes: $("cNotes").value, sent: false };
+  const idx = DB.customers.findIndex(x => x.id === id);
+  if (idx >= 0) DB.customers[idx] = obj; else DB.customers.unshift(obj);
+  saveDB(); closeM("mCust"); renderCust(); toast("Customer saved!");
+}
+function renderCust() {
+  const s = ($("cSearch").value||"").toLowerCase(), flt = $("cFilter").value;
+  const rows = DB.customers.filter(c => (!s || c.name.toLowerCase().includes(s) || c.phone.includes(s) || (c.org||"").toLowerCase().includes(s)) && (!flt || c.status === flt));
+  $("cBody").innerHTML = rows.map(c => `<tr>
+    <td><b>${c.name}</b><br><small>${c.org || c.desig || ""}</small></td>
+    <td>${c.phone}<br><small>${c.loc || ""}</small></td>
+    <td>${c.model || "—"} <span class="badge navy">${c.status}</span></td>
+    <td>
+      <button class="btn bn bsm" onclick="goTab('quotation');pickCustomerForQuote('${c.id}')">📄 Quote</button>
+      <button class="btn bo bsm" onclick="openCustModal('${c.id}')">✏️</button>
+      <button class="btn br bsm" onclick="DB.customers=DB.customers.filter(x=>x.id!=='${c.id}');saveDB();renderCust();">🗑</button>
+    </td>
+  </tr>`).join("");
+}
+
+function applyGreetTemplate() {
+  const val = $("gTpl").value;
+  const p = DB.profile;
+  if (val === "offer") $("gMsg").value = `Assalamu Alaikum {name},\nSpecial Offer from ${p.company}: BDT 1,00,000 Discount + 0% Interest Hybrid Installment on FAW & Changan!\nCall/WhatsApp: ${p.phone}\nRegards, ${p.name}`;
+  else if (val === "emi") $("gMsg").value = `Assalamu Alaikum {name},\nGet Brand-New FAW/Changan with 20% Down Payment & 12% Flat Installment (36/48 months).\nCall: ${p.phone}\n${p.company}`;
+  else $("gMsg").value = `Assalamu Alaikum {name},\nGreetings from ${p.company}. Thank you for your interest in {model}.\nCall/WhatsApp: ${p.phone}\nRegards, ${p.name}`;
+}
+function renderGreetings() {
+  const area = ($("gArea").value||"").toLowerCase();
+  const list = DB.customers.filter(c => !area || (c.loc||"").toLowerCase().includes(area) || c.name.toLowerCase().includes(area));
+  $("greetList").innerHTML = list.map(c => `<div style="padding:9px; border:1px solid var(--bdr); border-radius:9px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+    <div><b>${c.name}</b> • ${c.phone} ${c.sent ? "✅" : ""}<br><small>${c.loc || ""} (${c.model || ""})</small></div>
+    <button class="btn bs bsm" onclick="openWA('${c.phone}', '${c.id}')">💬 WhatsApp</button>
+  </div>`).join("");
+}
+function startGreetQueue() {
+  const area = ($("gArea").value||"").toLowerCase();
+  queueList = DB.customers.filter(c => !area || (c.loc||"").toLowerCase().includes(area));
+  queueIdx = 0; showQueueStep();
+}
+function showQueueStep() {
+  if (queueIdx >= queueList.length) { $("greetQueueBox").style.display="none"; toast("All greetings sent!"); return; }
+  const c = queueList[queueIdx];
+  const txt = $("gMsg").value.replace(/\{name\}/g, c.name).replace(/\{model\}/g, c.model || "Changan / FAW");
+  $("greetQueueBox").style.display = "block";
+  $("greetQueueBox").innerHTML = `<b>Queue (${queueIdx+1}/${queueList.length}): ${c.name} (${c.phone})</b><p style="font-size:12px;margin:6px 0;">${txt}</p>
+    <button class="btn bs bsm" onclick="openWA('${c.phone}','${c.id}')">💬 Send WhatsApp</button>
+    <button class="btn bp bsm" onclick="queueList[queueIdx].sent=true;saveDB();queueIdx++;showQueueStep();">✅ Sent → Next</button>
+    <button class="btn bo bsm" onclick="queueIdx++;showQueueStep();">Skip</button>`;
+}
+function openWA(phone, cid) {
+  const c = DB.customers.find(x => x.id === cid) || { name:"Sir", model:"Changan / FAW" };
+  const txt = $("gMsg").value.replace(/\{name\}/g, c.name).replace(/\{model\}/g, c.model || "Changan / FAW");
+  const clean = phone.replace(/\D/g, "");
+  const bd = clean.startsWith("01") ? "88"+clean : clean;
+  window.open(`https://wa.me/${bd}?text=${encodeURIComponent(txt)}`, "_blank");
+}
+function sendBulkSMS() {
+  const nums = DB.customers.map(c => c.phone).filter(Boolean).join(",");
+  window.location.href = `sms:${nums}?body=${encodeURIComponent($("gMsg").value.replace(/\{name\}/g,""))}`;
+}
+function sendBulkEmail() {
+  const emails = DB.customers.map(c => c.email).filter(Boolean).join(",");
+  window.location.href = `mailto:${emails}?subject=${encodeURIComponent("Greetings from "+DB.profile.company)}&body=${encodeURIComponent($("gMsg").value.replace(/\{name\}/g,""))}`;
+}
+
+function openVehModal() { $("mVeh").classList.add("open"); }
+function saveVeh() {
+  const brand = $("vBrand").value.trim(), model = $("vModel").value.trim();
+  if (!brand || !model) return;
+  DB.vehicles.push({ id:"v_"+Date.now(), brand, model, cash:Number($("vCash").value)||0, reg:Number($("vReg").value)||0, disc:0, engine:$("vSpecs").value });
+  saveDB(); populateVehicleSelect(); renderVeh(); closeM("mVeh"); toast("Vehicle added!");
+}
+function renderVeh() {
+  $("vGrid").innerHTML = DB.vehicles.map(v => `<div class="card">
+    <b>${v.brand} ${v.model}</b><div style="color:var(--g);font-weight:800;margin:4px 0;">Cash: ৳${formatBdt(v.cash)}</div>
+    <p style="font-size:12px;color:var(--mut);">${v.engine || ""}</p>
+    <button class="btn bn bsm" style="margin-top:8px;" onclick="$('qVehSel').value='${v.id}';onQuoteVehChange();goTab('quotation');">📄 Make Quotation</button>
+  </div>`).join("");
+}
+function addSimpleOp(type) {
+  const title = prompt(type === "ledger" ? "Customer & Vehicle:" : "Expense / Broker Detail:");
+  if (!title) return;
+  const amt = Number(prompt("Amount (BDT):", "0")) || 0;
+  DB.ops.unshift({ id:"op_"+Date.now(), type, title, amt, date:new Date().toISOString().slice(0,10) });
+  saveDB(); renderOps();
+}
+function renderOps() {
+  $("ledgerList").innerHTML = DB.ops.filter(x=>x.type==="ledger").map(x=>`<div style="padding:7px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;"><span>${x.title}</span><b>৳${formatBdt(x.amt)}</b></div>`).join("") || "<small>No entries yet</small>";
+  $("expList").innerHTML = DB.ops.filter(x=>x.type==="exp").map(x=>`<div style="padding:7px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;"><span>${x.title} (${x.date})</span><b>৳${formatBdt(x.amt)}</b></div>`).join("") || "<small>No entries yet</small>";
+  $("wcReport").value = `Daily Report — ${new Date().toISOString().slice(0,10)}\n${DB.profile.company} | ${DB.profile.name}\nCustomers: ${DB.customers.length} | Quotations: ${DB.quotations.length} | Visits: ${DB.proofs.length}`;
+}
+
+function loadSettingsInputs() {
+  const p = DB.profile;
+  $("pName").value=p.name; $("pRole").value=p.role; $("pPhone").value=p.phone; $("pEmail").value=p.email;
+  $("pComp").value=p.company; $("pAddr").value=p.addr; $("pWork").value=p.workshop;
+  $("pBin").value=p.bin; $("pTin").value=p.tin; $("pSig").value=p.sigName; $("pSigT").value=p.sigTitle;
+  $("pPin").value=p.pin||"";
+}
+function saveProf() {
+  const p = DB.profile;
+  p.name=$("pName").value; p.role=$("pRole").value; p.phone=$("pPhone").value; p.email=$("pEmail").value;
+  p.company=$("pComp").value; p.addr=$("pAddr").value; p.workshop=$("pWork").value;
+  p.bin=$("pBin").value; p.tin=$("pTin").value; p.sigName=$("pSig").value; p.sigTitle=$("pSigT").value;
+  p.pin=$("pPin").value.trim();
+  $("sName").textContent=p.name; $("sRole").textContent=p.role;
+  saveDB(); applyLang(); toast("Settings saved!");
+}
+
+function printEl(id) { $("printArea").innerHTML = $(id).innerHTML; window.print(); }
+function downloadWord(id, name) {
+  const blob = new Blob([`<html><meta charset='utf-8'><body>${$(id).innerHTML}</body></html>`], { type:"application/msword" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name+".doc"; a.click();
+}
+function shareQuoteWA() {
+  const txt = `Assalamu Alaikum ${$("qCustName").value||"Sir"},\nQuotation from ${DB.profile.company}\nRef: ${$("qRefNo").value}\n${$("qEmiBanner").innerText}\nRegards, ${DB.profile.name} (${DB.profile.phone})`;
+  const p = ($("qCustPhone").value||"").replace(/\D/g,"");
+  window.open(`https://wa.me/${p.startsWith("01")?"88"+p:p}?text=${encodeURIComponent(txt)}`, "_blank");
+}
+function shareQuoteEmail() {
+  window.location.href = `mailto:${$("qCustEmail").value}?subject=OPUS Price Quotation (${$("qRefNo").value})&body=${encodeURIComponent($("qEmiBanner").innerText)}`;
+}
+function exportCustCsv() {
+  const csv = "Name,Designation,Organization,Phone,Email,Location,Model,Status\n" + DB.customers.map(c=>[c.name,c.desig,c.org,c.phone,c.email,c.loc,c.model,c.status].map(x=>`"${(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="OPUS_Customers.csv"; a.click();
+}
+function importCustCsv(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    r.result.split(/\r?\n/).slice(1).forEach(line => {
+      const cols = line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+      if (cols[0] && cols[3]) DB.customers.push({ id:"c_"+Math.random().toString(36).slice(2,8), name:cols[0], desig:cols[1]||"", org:cols[2]||"", phone:cols[3], email:cols[4]||"", loc:cols[5]||"", model:cols[6]||"", status:cols[7]||"New" });
+    });
+    saveDB(); renderCust(); toast("CSV imported!");
+  };
+  r.readAsText(file);
+}
+function exportJSON() {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:"application/json"})); a.download="Opus_SalesPro_Backup.json"; a.click();
+}
+function importJSON(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { DB = JSON.parse(r.result); saveDB(); location.reload(); } catch(e){ toast("Invalid JSON"); } };
+  r.readAsText(f);
+}
+function openExecSummary() {
+  alert(`OPUS SalesPro Summary\nCustomers: ${DB.customers.length}\nQuotations: ${DB.quotations.length}\nVisit Proofs: ${DB.proofs.length}\nClosed Sales: ${DB.customers.filter(c=>c.status==="Closed-Won").length}`);
+}
+function copyText(txt) { navigator.clipboard.writeText(txt); toast("Copied!"); }
+function closeM(id) { $(id).classList.remove("open"); }
+function refreshStats() {
+  $("kpiCust").textContent = DB.customers.length;
+  $("kpiQuote").textContent = DB.quotations.length;
+  $("kpiProof").textContent = DB.proofs.length;
+  $("kpiWon").textContent = DB.customers.filter(c=>c.status==="Closed-Won").length;
+  const today = new Date().toISOString().slice(0,10);
+  const due = DB.customers.filter(c=>c.fdate && c.fdate <= today && c.status!=="Closed-Won");
+  $("dashAlerts").innerHTML = due.length ? due.map(c=>`<div>• ${c.name} (${c.phone}) — ${c.fdate}</div>`).join("") : "No pending follow-ups today.";
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
+$("tDate").textContent = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+$("qDate").value = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+const nextWk = new Date(Date.now() + 7*86400000);
+$("qValid").value = nextWk.toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+if (DB.dark) document.documentElement.setAttribute("data-theme", "dark");
+if (DB.profile.pin && DB.profile.pin.length === 4) $("pinLockScreen").classList.add("open");
+$("sName").textContent = DB.profile.name; $("sRole").textContent = DB.profile.role;
+populateVehicleSelect(); populateCustomerPicker(); loadSettingsInputs(); applyLang(); refreshStats(); renderQuotation(); calcEarlySettlement();
+</script>
+</body>
+</html>
