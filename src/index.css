@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'DM Sans', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes marqueeRtl {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeRtl 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Official OPUS Paper styles for screen preview & A4 print */
+.opus-paper {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 26px 28px 0 28px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+  line-height: 1.48;
+  overflow: hidden;
+}
+
+.opus-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opus-logo {
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  color: #103e85;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.opus-sub {
+  font-size: 10px;
+  font-weight: 800;
+  color: #103e85;
+  letter-spacing: 1.2px;
+}
+
+.opus-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 12px 0;
+  font-size: 11.5px;
+}
+
+.opus-tbl th,
+.opus-tbl td {
+  border: 1px solid #94a3b8;
+  padding: 5px 8px;
+  color: #0f172a;
+  text-align: left;
+}
+
+.opus-tbl th {
+  background: #e6eef8;
+  font-weight: 700;
+}
+
+.hl-yellow {
+  background: #fff566;
+  font-weight: 700;
+}
+
+.opus-footer {
+  background: #103e85;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px 16px;
+  margin: 18px -28px 0 -28px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.report-paper {
+  background: #ffffff;
+  color: #111827;
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 12.5px;
+}
+
+.report-paper-hd {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 3px solid #006a4e;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-paper-ttl {
+  background: #ecfdf5;
+  color: #004d38;
+  padding: 6px 10px;
+  font-weight: 800;
+  margin: 12px 0 8px;
+  border-radius: 6px;
+}
+
+#printArea {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 9mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #printArea {
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  .opus-paper,
+  .report-paper {
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
+  .opus-footer {
+    margin: 14px 0 0 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .hl-yellow {
+    background: #fff566 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
