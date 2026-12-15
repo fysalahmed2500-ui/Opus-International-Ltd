@@ -1,0 +1,6 @@
+{
+  "name": "FAW CHANGAN — Opus SalesPro V9.5",
+  "description": "Online Automotive Sales CRM, Smart EMI & OPUS Policy Quotation, Visit Proof Vault with Gallery/Audio/Video & Interactive Maps for Opus International Ltd.",
+  "requestFramePermissions": ["geolocation", "microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

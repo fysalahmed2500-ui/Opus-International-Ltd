@@ -1,0 +1,492 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "User workspace profile, company settings, plans, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "dark": { "type": "boolean" },
+        "lang": { "type": "string", "enum": ["bn", "en"], "maxLength": 8 },
+        "pin": { "type": "string", "maxLength": 10 },
+        "profile": { "type": "object" },
+        "plans": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "profile", "plans", "dark", "lang", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer CRM record with lead score, loan docs checklist, and timeline.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "desig": { "type": "string", "maxLength": 160 },
+        "org": { "type": "string", "maxLength": 160 },
+        "comp": { "type": "string", "maxLength": 100 },
+        "loc": { "type": "string", "maxLength": 250 },
+        "veh": { "type": "string", "maxLength": 160 },
+        "bud": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["New", "Hot", "Warm", "Follow-up", "Closed-Won", "Lost"], "maxLength": 30 },
+        "dealStage": { "type": "string", "enum": ["Inquiry", "Test Drive", "Quotation", "Docs Ready", "Booking", "Delivery"], "maxLength": 30 },
+        "referredBy": { "type": "string", "maxLength": 160 },
+        "lostReason": { "type": "string", "maxLength": 160 },
+        "noWa": { "type": "boolean" },
+        "fdate": { "type": "string", "maxLength": 30 },
+        "docs": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "sentMark": { "type": "boolean" },
+        "timeline": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "phone", "status", "updatedAt"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Official OPUS Price Quotation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "refNo": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 50 },
+        "validUntil": { "type": "string", "maxLength": 50 },
+        "qty": { "type": "number" },
+        "custDesig": { "type": "string", "maxLength": 180 },
+        "custName": { "type": "string", "maxLength": 180 },
+        "custOrg": { "type": "string", "maxLength": 180 },
+        "custPhone": { "type": "string", "maxLength": 50 },
+        "custEmail": { "type": "string", "maxLength": 160 },
+        "custAddr": { "type": "string", "maxLength": 300 },
+        "vehId": { "type": "string", "maxLength": 128 },
+        "vehTitle": { "type": "string", "maxLength": 180 },
+        "mode": { "type": "string", "maxLength": 40 },
+        "price": { "type": "number" },
+        "disc": { "type": "number" },
+        "dpPct": { "type": "number" },
+        "months": { "type": "number" },
+        "rate": { "type": "number" },
+        "extra": { "type": "number" },
+        "vts": { "type": "boolean" },
+        "dpAmt": { "type": "number" },
+        "emiAmt": { "type": "number" },
+        "finalTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "refNo", "vehTitle", "mode", "finalTotal", "createdAt"]
+    },
+    "VisitProof": {
+      "title": "VisitProof",
+      "description": "Field visit proof (Customer or Official/Others) with map coordinates and gallery/camera/audio/video media URLs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "visitType": { "type": "string", "enum": ["Customer", "Official / Others"], "maxLength": 30 },
+        "activityCategory": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "comp": { "type": "string", "maxLength": 100 },
+        "veh": { "type": "string", "maxLength": 160 },
+        "dt": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 20 },
+        "loc": { "type": "string", "maxLength": 500 },
+        "shortLoc": { "type": "string", "maxLength": 200 },
+        "mapUrl": { "type": "string", "maxLength": 600 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "hasCoords": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "mediaItems": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "dt", "date", "updatedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "FAW & Changan vehicle catalog entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 120 },
+        "cat": { "type": "string", "maxLength": 60 },
+        "cashPrice": { "type": "number" },
+        "askPrice": { "type": "number" },
+        "instPrice": { "type": "number" },
+        "disc": { "type": "number" },
+        "comm": { "type": "number" },
+        "img": { "type": "string", "maxLength": 400000 },
+        "brochImg": { "type": "string", "maxLength": 400000 },
+        "url": { "type": "string", "maxLength": 500 },
+        "specs": { "type": "string", "maxLength": 1200 },
+        "engine": { "type": "string", "maxLength": 250 },
+        "power": { "type": "string", "maxLength": 160 },
+        "trans": { "type": "string", "maxLength": 160 },
+        "ac": { "type": "string", "maxLength": 120 },
+        "tyre": { "type": "string", "maxLength": 120 },
+        "tank": { "type": "string", "maxLength": 80 },
+        "wb": { "type": "string", "maxLength": 80 },
+        "gc": { "type": "string", "maxLength": 80 },
+        "dim": { "type": "string", "maxLength": 160 },
+        "brake": { "type": "string", "maxLength": 160 },
+        "seat": { "type": "string", "maxLength": 100 },
+        "warranty": { "type": "string", "maxLength": 400 },
+        "service": { "type": "string", "maxLength": 500 },
+        "showInShowroom": { "type": "boolean" },
+        "galleryImgs": { "type": "array" },
+        "brochureTable": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "model", "cat", "cashPrice", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Booking money and due payment ledger.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "cust": { "type": "string", "maxLength": 160 },
+        "mod": { "type": "string", "maxLength": 120 },
+        "total": { "type": "number" },
+        "paid": { "type": "number" },
+        "due": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "cust", "total", "paid", "updatedAt"]
+    },
+    "TestDrive": {
+      "title": "TestDrive",
+      "description": "Scheduled customer test drive or showroom visit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "cust": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "mod": { "type": "string", "maxLength": 120 },
+        "dt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed"], "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "cust", "status", "updatedAt"]
+    },
+    "ExpenseEntry": {
+      "title": "ExpenseEntry",
+      "description": "Field TA/DA expense record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "amt": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "amt", "note", "updatedAt"]
+    },
+    "BrokerEntry": {
+      "title": "BrokerEntry",
+      "description": "Broker and media commission tracker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "area": { "type": "string", "maxLength": 120 },
+        "cust": { "type": "string", "maxLength": 160 },
+        "amt": { "type": "number" },
+        "status": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "amt", "status", "updatedAt"]
+    },
+    "ServiceEntry": {
+      "title": "ServiceEntry",
+      "description": "Free service tracker after vehicle delivery.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "cust": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "model": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 30 },
+        "done": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "cust", "model", "done", "updatedAt"]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "Office meeting, field visit, or WeChat group update log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 30 },
+        "title": { "type": "string", "maxLength": 200 },
+        "sum": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "date", "title", "updatedAt"]
+    },
+    "PlaybookEntry": {
+      "title": "PlaybookEntry",
+      "description": "Sales objection handling question and script answer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "q": { "type": "string", "maxLength": 300 },
+        "a": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "q", "a", "updatedAt"]
+    },
+    "CompetitorEntry": {
+      "title": "CompetitorEntry",
+      "description": "Competitor vehicle battlecard linked to an FAW/Changan model.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ourVehId": { "type": "string", "maxLength": 128 },
+        "ourVehName": { "type": "string", "maxLength": 160 },
+        "compBrand": { "type": "string", "maxLength": 120 },
+        "compModel": { "type": "string", "maxLength": 160 },
+        "compPrice": { "type": "number" },
+        "compEngine": { "type": "string", "maxLength": 220 },
+        "compPayload": { "type": "string", "maxLength": 120 },
+        "compFuel": { "type": "string", "maxLength": 180 },
+        "compWarranty": { "type": "string", "maxLength": 180 },
+        "compEmi": { "type": "string", "maxLength": 180 },
+        "compWeaknesses": { "type": "array" },
+        "ourAdvantage": { "type": "array" },
+        "bossSummaryPoint": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "ourVehName", "compBrand", "compModel", "compPrice", "updatedAt"]
+    },
+    "RegistrationEntry": {
+      "title": "RegistrationEntry",
+      "description": "BRTA registration, fitness, route permit, and insurance renewal tracker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "cust": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "model": { "type": "string", "maxLength": 140 },
+        "chassis": { "type": "string", "maxLength": 120 },
+        "regNo": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["Pending Docs", "BRTA Submitted", "Number Plate Ready", "Delivered"], "maxLength": 40 },
+        "fitnessDue": { "type": "string", "maxLength": 30 },
+        "insuranceDue": { "type": "string", "maxLength": 30 },
+        "permitDue": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "cust", "model", "stage", "updatedAt"]
+    },
+    "StationeryEntry": {
+      "title": "StationeryEntry",
+      "description": "Office stationery requirement quotation, advance from Miss Phoebe, actual receipts, and balance adjustment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "refNo": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 30 },
+        "recipient": { "type": "string", "maxLength": 160 },
+        "department": { "type": "string", "maxLength": 160 },
+        "items": { "type": "array" },
+        "quotedTotal": { "type": "number" },
+        "advanceAmount": { "type": "number" },
+        "advanceDate": { "type": "string", "maxLength": 30 },
+        "advanceMethod": { "type": "string", "maxLength": 40 },
+        "actualTotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "receiptNo": { "type": "string", "maxLength": 80 },
+        "cashMemos": { "type": "array" },
+        "receiptMedia": { "type": "array" },
+        "managerName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Quotation", "Advance Taken", "Purchased", "Settled"], "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "refNo", "date", "recipient", "items", "quotedTotal", "advanceAmount", "actualTotal", "status", "updatedAt"]
+    },
+    "FieldCheckin": {
+      "title": "FieldCheckin",
+      "description": "Daily field check-in and check-out record with GPS coordinates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "checkType": { "type": "string", "enum": ["Check-In", "Check-Out"], "maxLength": 20 },
+        "time": { "type": "string", "maxLength": 20 },
+        "area": { "type": "string", "maxLength": 250 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "hasCoords": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "checkType", "time", "area", "updatedAt"]
+    },
+    "DeliveryChallan": {
+      "title": "DeliveryChallan",
+      "description": "Vehicle delivery challan, gate pass, and 10-point handover checklist.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "challanNo": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 30 },
+        "custName": { "type": "string", "maxLength": 160 },
+        "custPhone": { "type": "string", "maxLength": 40 },
+        "custAddr": { "type": "string", "maxLength": 300 },
+        "vehTitle": { "type": "string", "maxLength": 180 },
+        "chassisNo": { "type": "string", "maxLength": 120 },
+        "engineNo": { "type": "string", "maxLength": 120 },
+        "color": { "type": "string", "maxLength": 60 },
+        "regNo": { "type": "string", "maxLength": 80 },
+        "checklist": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "challanNo", "date", "custName", "vehTitle", "checklist", "updatedAt"]
+    },
+    "PublicShowroom": {
+      "title": "PublicShowroom",
+      "description": "Published AI online showroom catalog and dealer contact details for customer browsing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "company": { "type": "string", "maxLength": 180 },
+        "brandMode": { "type": "string", "enum": ["DUAL", "OPUS", "FAW"], "maxLength": 10 },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "officerRole": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 250 },
+        "workshop": { "type": "string", "maxLength": 250 },
+        "showroomHeadline": { "type": "string", "maxLength": 200 },
+        "showroomSubtitle": { "type": "string", "maxLength": 400 },
+        "vehicles": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "company", "officerName", "vehicles", "updatedAt"]
+    },
+    "ShowroomInquiry": {
+      "title": "ShowroomInquiry",
+      "description": "Customer test drive, quotation, or callback lead submitted from the AI Online Showroom.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "custName": { "type": "string", "maxLength": 160 },
+        "custPhone": { "type": "string", "maxLength": 40 },
+        "businessType": { "type": "string", "maxLength": 120 },
+        "vehId": { "type": "string", "maxLength": 128 },
+        "vehTitle": { "type": "string", "maxLength": 180 },
+        "intent": { "type": "string", "enum": ["Test Drive", "Quotation", "Callback"], "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "custName", "custPhone", "intent", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserWorkspace",
+      "description": "Root user folder holding profile, plans, and preferences."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Customer CRM folder for the authenticated user."
+    },
+    "/users/{userId}/quotations/{quotationId}": {
+      "schema": "Quotation",
+      "description": "Saved OPUS Price Quotations folder."
+    },
+    "/users/{userId}/proofs/{proofId}": {
+      "schema": "VisitProof",
+      "description": "Visit proofs folder with locations and media links."
+    },
+    "/users/{userId}/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Vehicles catalog folder."
+    },
+    "/users/{userId}/competitors/{itemId}": {
+      "schema": "CompetitorEntry",
+      "description": "Competitor comparison battlecards folder."
+    },
+    "/users/{userId}/registrations/{itemId}": {
+      "schema": "RegistrationEntry",
+      "description": "BRTA registration & renewal tracker folder."
+    },
+    "/users/{userId}/ledger/{itemId}": {
+      "schema": "LedgerEntry",
+      "description": "Booking money and due payments folder."
+    },
+    "/users/{userId}/testDrives/{itemId}": {
+      "schema": "TestDrive",
+      "description": "Test drive schedule folder."
+    },
+    "/users/{userId}/expenses/{itemId}": {
+      "schema": "ExpenseEntry",
+      "description": "Field TA/DA expenses folder."
+    },
+    "/users/{userId}/brokers/{itemId}": {
+      "schema": "BrokerEntry",
+      "description": "Broker commissions folder."
+    },
+    "/users/{userId}/services/{itemId}": {
+      "schema": "ServiceEntry",
+      "description": "Free service tracker folder."
+    },
+    "/users/{userId}/activities/{itemId}": {
+      "schema": "ActivityEntry",
+      "description": "Meetings & WeChat logs folder."
+    },
+    "/users/{userId}/playbook/{itemId}": {
+      "schema": "PlaybookEntry",
+      "description": "Sales objection playbook scripts folder."
+    },
+    "/users/{userId}/stationery/{itemId}": {
+      "schema": "StationeryEntry",
+      "description": "Stationery requirements & Miss Phoebe advance adjustment ledger."
+    },
+    "/users/{userId}/checkins/{itemId}": {
+      "schema": "FieldCheckin",
+      "description": "Daily field check-in and check-out GPS attendance logs."
+    },
+    "/users/{userId}/deliveries/{itemId}": {
+      "schema": "DeliveryChallan",
+      "description": "Vehicle delivery challan and 10-point handover records."
+    },
+    "/publicShowrooms/{userId}": {
+      "schema": "PublicShowroom",
+      "description": "Published AI online showroom catalog for customer sharing."
+    },
+    "/publicShowrooms/{userId}/inquiries/{inquiryId}": {
+      "schema": "ShowroomInquiry",
+      "description": "Customer leads submitted from the public AI online showroom."
+    }
+  }
+}

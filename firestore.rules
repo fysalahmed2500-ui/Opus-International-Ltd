@@ -1,0 +1,608 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function isNum(val) {
+      return val is int || val is float;
+    }
+    function isOptNum(data, key) {
+      return !(key in data) || isNum(data[key]);
+    }
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'profile', 'plans', 'dark', 'lang', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'profile', 'plans', 'dark', 'lang', 'pin', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isStr(data.email, 200)
+        && isOptStr(data, 'displayName', 120)
+        && data.dark is bool
+        && data.lang in ['bn', 'en']
+        && isOptStr(data, 'pin', 10)
+        && data.profile is map && data.profile.keys().size() <= 25
+        && data.plans is map && data.plans.keys().size() <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'phone', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'phone', 'email', 'desig', 'org', 'comp', 'loc', 'veh', 'bud', 'status', 'dealStage', 'referredBy', 'lostReason', 'noWa', 'fdate', 'docs', 'notes', 'sentMark', 'timeline', 'updatedAt'])
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && isStr(data.name, 160) && data.name.size() >= 1
+        && isStr(data.phone, 40) && data.phone.size() >= 1
+        && isOptStr(data, 'email', 160)
+        && isOptStr(data, 'desig', 160)
+        && isOptStr(data, 'org', 160)
+        && isOptStr(data, 'comp', 100)
+        && isOptStr(data, 'loc', 250)
+        && isOptStr(data, 'veh', 160)
+        && isOptStr(data, 'bud', 80)
+        && data.status in ['New', 'Hot', 'Warm', 'Follow-up', 'Closed-Won', 'Lost']
+        && (!('dealStage' in data) || data.dealStage in ['Inquiry', 'Test Drive', 'Quotation', 'Docs Ready', 'Booking', 'Delivery'])
+        && isOptStr(data, 'referredBy', 160)
+        && isOptStr(data, 'lostReason', 160)
+        && isOptBool(data, 'noWa')
+        && isOptStr(data, 'fdate', 30)
+        && (!( 'docs' in data ) || (data.docs is list && data.docs.size() <= 10 && (data.docs.size() == 0 || data.docs[0] is bool)))
+        && isOptStr(data, 'notes', 2000)
+        && isOptBool(data, 'sentMark')
+        && (!( 'timeline' in data ) || (data.timeline is list && data.timeline.size() <= 100 && (data.timeline.size() == 0 || data.timeline[0] is map)))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuotation(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'refNo', 'vehTitle', 'mode', 'finalTotal', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'refNo', 'date', 'validUntil', 'qty', 'custDesig', 'custName', 'custOrg', 'custPhone', 'custEmail', 'custAddr', 'vehId', 'vehTitle', 'mode', 'price', 'disc', 'dpPct', 'months', 'rate', 'extra', 'vts', 'dpAmt', 'emiAmt', 'finalTotal', 'createdAt'])
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && isStr(data.refNo, 80)
+        && isOptStr(data, 'date', 50)
+        && isOptStr(data, 'validUntil', 50)
+        && isOptNum(data, 'qty')
+        && isOptStr(data, 'custDesig', 180)
+        && isOptStr(data, 'custName', 180)
+        && isOptStr(data, 'custOrg', 180)
+        && isOptStr(data, 'custPhone', 50)
+        && isOptStr(data, 'custEmail', 160)
+        && isOptStr(data, 'custAddr', 300)
+        && isOptStr(data, 'vehId', 128)
+        && isStr(data.vehTitle, 180)
+        && isStr(data.mode, 40)
+        && isOptNum(data, 'price')
+        && isOptNum(data, 'disc')
+        && isOptNum(data, 'dpPct')
+        && isOptNum(data, 'months')
+        && isOptNum(data, 'rate')
+        && isOptNum(data, 'extra')
+        && isOptBool(data, 'vts')
+        && isOptNum(data, 'dpAmt')
+        && isOptNum(data, 'emiAmt')
+        && isNum(data.finalTotal)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProof(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'dt', 'date', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'visitType', 'activityCategory', 'name', 'phone', 'comp', 'veh', 'dt', 'date', 'loc', 'shortLoc', 'mapUrl', 'lat', 'lng', 'hasCoords', 'notes', 'mediaItems', 'updatedAt'])
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && (!('visitType' in data) || data.visitType in ['Customer', 'Official / Others'])
+        && isOptStr(data, 'activityCategory', 100)
+        && isStr(data.name, 160) && data.name.size() >= 1
+        && isOptStr(data, 'phone', 40)
+        && isOptStr(data, 'comp', 100)
+        && isOptStr(data, 'veh', 160)
+        && isStr(data.dt, 40)
+        && isStr(data.date, 20)
+        && isOptStr(data, 'loc', 500)
+        && isOptStr(data, 'shortLoc', 200)
+        && isOptStr(data, 'mapUrl', 600)
+        && isOptNum(data, 'lat')
+        && isOptNum(data, 'lng')
+        && isOptBool(data, 'hasCoords')
+        && isOptStr(data, 'notes', 2000)
+        && (!( 'mediaItems' in data ) || (data.mediaItems is list && data.mediaItems.size() <= 15 && (data.mediaItems.size() == 0 || data.mediaItems[0] is map)))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVehicle(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'model', 'cat', 'cashPrice', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'model', 'cat', 'cashPrice', 'askPrice', 'instPrice', 'disc', 'comm', 'img', 'brochImg', 'url', 'specs', 'engine', 'power', 'trans', 'ac', 'tyre', 'tank', 'wb', 'gc', 'dim', 'brake', 'seat', 'warranty', 'service', 'showInShowroom', 'galleryImgs', 'brochureTable', 'updatedAt'])
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && isStr(data.name, 80)
+        && isStr(data.model, 120)
+        && isStr(data.cat, 60)
+        && isNum(data.cashPrice)
+        && isOptNum(data, 'askPrice')
+        && isOptNum(data, 'instPrice')
+        && isOptNum(data, 'disc')
+        && isOptNum(data, 'comm')
+        && isOptStr(data, 'img', 400000)
+        && isOptStr(data, 'brochImg', 400000)
+        && isOptStr(data, 'url', 500)
+        && isOptStr(data, 'specs', 1200)
+        && isOptStr(data, 'engine', 250)
+        && isOptStr(data, 'power', 160)
+        && isOptStr(data, 'trans', 160)
+        && isOptStr(data, 'ac', 120)
+        && isOptStr(data, 'tyre', 120)
+        && isOptStr(data, 'tank', 80)
+        && isOptStr(data, 'wb', 80)
+        && isOptStr(data, 'gc', 80)
+        && isOptStr(data, 'dim', 160)
+        && isOptStr(data, 'brake', 160)
+        && isOptStr(data, 'seat', 100)
+        && isOptStr(data, 'warranty', 400)
+        && isOptStr(data, 'service', 500)
+        && isOptBool(data, 'showInShowroom')
+        && (!( 'galleryImgs' in data ) || (data.galleryImgs is list && data.galleryImgs.size() <= 5 && (data.galleryImgs.size() == 0 || isStr(data.galleryImgs[0], 280000))))
+        && (!( 'brochureTable' in data ) || (data.brochureTable is list && data.brochureTable.size() <= 20 && (data.brochureTable.size() == 0 || data.brochureTable[0] is map)))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedger(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'cust', 'total', 'paid', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'cust', 'mod', 'total', 'paid', 'due', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.cust, 160) && isOptStr(data, 'mod', 120)
+        && isNum(data.total) && isNum(data.paid)
+        && isOptStr(data, 'due', 30) && data.updatedAt is timestamp;
+    }
+
+    function isValidTestDrive(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'cust', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'cust', 'phone', 'mod', 'dt', 'status', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.cust, 160) && isOptStr(data, 'phone', 40)
+        && isOptStr(data, 'mod', 120) && isOptStr(data, 'dt', 40)
+        && data.status in ['Scheduled', 'Completed'] && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'amt', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'amt', 'note', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.date, 30) && isNum(data.amt)
+        && isStr(data.note, 300) && data.updatedAt is timestamp;
+    }
+
+    function isValidBroker(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'amt', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'phone', 'area', 'cust', 'amt', 'status', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.name, 160) && isOptStr(data, 'phone', 40)
+        && isOptStr(data, 'area', 120) && isOptStr(data, 'cust', 160)
+        && isNum(data.amt) && isStr(data.status, 50) && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'cust', 'model', 'done', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'cust', 'phone', 'model', 'date', 'done', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.cust, 160) && isOptStr(data, 'phone', 40)
+        && isStr(data.model, 120) && isOptStr(data, 'date', 30)
+        && data.done is list && data.done.size() <= 12 && (data.done.size() == 0 || data.done[0] is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'type', 'date', 'title', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'type', 'date', 'title', 'sum', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.type, 60) && isStr(data.date, 30)
+        && isStr(data.title, 200) && isOptStr(data, 'sum', 1000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlaybook(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'q', 'a', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'q', 'a', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.q, 300) && isStr(data.a, 1500)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompetitor(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'ourVehName', 'compBrand', 'compModel', 'compPrice', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'ourVehId', 'ourVehName', 'compBrand', 'compModel', 'compPrice', 'compEngine', 'compPayload', 'compFuel', 'compWarranty', 'compEmi', 'compWeaknesses', 'ourAdvantage', 'bossSummaryPoint', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isOptStr(data, 'ourVehId', 128)
+        && isStr(data.ourVehName, 160)
+        && isStr(data.compBrand, 120)
+        && isStr(data.compModel, 160)
+        && isNum(data.compPrice)
+        && isOptStr(data, 'compEngine', 220)
+        && isOptStr(data, 'compPayload', 120)
+        && isOptStr(data, 'compFuel', 180)
+        && isOptStr(data, 'compWarranty', 180)
+        && isOptStr(data, 'compEmi', 180)
+        && (!( 'compWeaknesses' in data ) || (data.compWeaknesses is list && data.compWeaknesses.size() <= 12 && (data.compWeaknesses.size() == 0 || isStr(data.compWeaknesses[0], 300))))
+        && (!( 'ourAdvantage' in data ) || (data.ourAdvantage is list && data.ourAdvantage.size() <= 12 && (data.ourAdvantage.size() == 0 || isStr(data.ourAdvantage[0], 300))))
+        && isOptStr(data, 'bossSummaryPoint', 600)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'cust', 'model', 'stage', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'cust', 'phone', 'model', 'chassis', 'regNo', 'stage', 'fitnessDue', 'insuranceDue', 'permitDue', 'notes', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.cust, 160)
+        && isOptStr(data, 'phone', 40)
+        && isStr(data.model, 140)
+        && isOptStr(data, 'chassis', 120)
+        && isOptStr(data, 'regNo', 80)
+        && data.stage in ['Pending Docs', 'BRTA Submitted', 'Number Plate Ready', 'Delivered']
+        && isOptStr(data, 'fitnessDue', 30)
+        && isOptStr(data, 'insuranceDue', 30)
+        && isOptStr(data, 'permitDue', 30)
+        && isOptStr(data, 'notes', 1000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStationery(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'refNo', 'date', 'recipient', 'items', 'quotedTotal', 'advanceAmount', 'actualTotal', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'refNo', 'date', 'recipient', 'department', 'items', 'quotedTotal', 'advanceAmount', 'advanceDate', 'advanceMethod', 'actualTotal', 'discountAmount', 'receiptNo', 'cashMemos', 'receiptMedia', 'managerName', 'status', 'notes', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.refNo, 60) && isStr(data.date, 30)
+        && isStr(data.recipient, 160) && isOptStr(data, 'department', 160)
+        && data.items is list && data.items.size() <= 40 && (data.items.size() == 0 || data.items[0] is map)
+        && isNum(data.quotedTotal) && isNum(data.advanceAmount) && isNum(data.actualTotal)
+        && isOptNum(data, 'discountAmount')
+        && isOptStr(data, 'advanceDate', 30) && isOptStr(data, 'advanceMethod', 40)
+        && isOptStr(data, 'receiptNo', 80)
+        && (!( 'cashMemos' in data ) || (data.cashMemos is list && data.cashMemos.size() <= 20 && (data.cashMemos.size() == 0 || data.cashMemos[0] is map)))
+        && (!( 'receiptMedia' in data ) || (data.receiptMedia is list && data.receiptMedia.size() <= 15 && (data.receiptMedia.size() == 0 || data.receiptMedia[0] is map)))
+        && isOptStr(data, 'managerName', 160)
+        && data.status in ['Quotation', 'Advance Taken', 'Purchased', 'Settled']
+        && isOptStr(data, 'notes', 1500)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFieldCheckin(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'checkType', 'time', 'area', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'checkType', 'time', 'area', 'lat', 'lng', 'hasCoords', 'notes', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.date, 30)
+        && data.checkType in ['Check-In', 'Check-Out']
+        && isStr(data.time, 20)
+        && isStr(data.area, 250)
+        && isOptNum(data, 'lat') && isOptNum(data, 'lng') && isOptBool(data, 'hasCoords')
+        && isOptStr(data, 'notes', 600)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryChallan(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'challanNo', 'date', 'custName', 'vehTitle', 'checklist', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'challanNo', 'date', 'custName', 'custPhone', 'custAddr', 'vehTitle', 'chassisNo', 'engineNo', 'color', 'regNo', 'checklist', 'notes', 'updatedAt'])
+        && isValidId(data.id) && data.ownerId == userId
+        && isStr(data.challanNo, 60) && isStr(data.date, 30)
+        && isStr(data.custName, 160) && isOptStr(data, 'custPhone', 40) && isOptStr(data, 'custAddr', 300)
+        && isStr(data.vehTitle, 180) && isOptStr(data, 'chassisNo', 120) && isOptStr(data, 'engineNo', 120)
+        && isOptStr(data, 'color', 60) && isOptStr(data, 'regNo', 80)
+        && data.checklist is list && data.checklist.size() <= 20 && (data.checklist.size() == 0 || data.checklist[0] is bool)
+        && isOptStr(data, 'notes', 1000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicShowroom(data, userId) {
+      return data.keys().hasAll(['ownerId', 'company', 'officerName', 'vehicles', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'company', 'brandMode', 'officerName', 'officerRole', 'phone', 'email', 'address', 'workshop', 'showroomHeadline', 'showroomSubtitle', 'vehicles', 'updatedAt'])
+        && data.ownerId == userId
+        && isStr(data.company, 180)
+        && (!('brandMode' in data) || data.brandMode in ['DUAL', 'OPUS', 'FAW'])
+        && isStr(data.officerName, 120) && isOptStr(data, 'officerRole', 120)
+        && isOptStr(data, 'phone', 40) && isOptStr(data, 'email', 160)
+        && isOptStr(data, 'address', 250) && isOptStr(data, 'workshop', 250)
+        && isOptStr(data, 'showroomHeadline', 200) && isOptStr(data, 'showroomSubtitle', 400)
+        && data.vehicles is list && data.vehicles.size() <= 25 && (data.vehicles.size() == 0 || data.vehicles[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShowroomInquiry(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'custName', 'custPhone', 'intent', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'custName', 'custPhone', 'businessType', 'vehId', 'vehTitle', 'intent', 'notes', 'createdAtStr', 'createdAt'])
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && isStr(data.custName, 160) && data.custName.size() >= 1
+        && isStr(data.custPhone, 40) && data.custPhone.size() >= 1
+        && isOptStr(data, 'businessType', 120)
+        && isOptStr(data, 'vehId', 128) && isOptStr(data, 'vehTitle', 180)
+        && data.intent in ['Test Drive', 'Quotation', 'Callback']
+        && isOptStr(data, 'notes', 800)
+        && isOptStr(data, 'createdAtStr', 40)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'profile', 'plans', 'dark', 'lang', 'pin', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /customers/{customerId} {
+        allow get: if isOwner(userId) && isValidId(customerId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(customerId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(customerId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'desig', 'org', 'comp', 'loc', 'veh', 'bud', 'status', 'dealStage', 'referredBy', 'lostReason', 'noWa', 'fdate', 'docs', 'notes', 'sentMark', 'timeline', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(customerId);
+      }
+
+      match /quotations/{quotationId} {
+        allow get: if isOwner(userId) && isValidId(quotationId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(quotationId)
+          && isValidQuotation(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(quotationId);
+      }
+
+      match /proofs/{proofId} {
+        allow get: if isOwner(userId) && isValidId(proofId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(proofId)
+          && isValidProof(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(proofId)
+          && isValidProof(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['visitType', 'activityCategory', 'name', 'phone', 'comp', 'veh', 'dt', 'date', 'loc', 'shortLoc', 'mapUrl', 'lat', 'lng', 'hasCoords', 'notes', 'mediaItems', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(proofId);
+      }
+
+      match /vehicles/{vehicleId} {
+        allow get: if isOwner(userId) && isValidId(vehicleId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(vehicleId)
+          && isValidVehicle(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(vehicleId)
+          && isValidVehicle(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'model', 'cat', 'cashPrice', 'askPrice', 'instPrice', 'disc', 'comm', 'img', 'brochImg', 'url', 'specs', 'engine', 'power', 'trans', 'ac', 'tyre', 'tank', 'wb', 'gc', 'dim', 'brake', 'seat', 'warranty', 'service', 'showInShowroom', 'galleryImgs', 'brochureTable', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(vehicleId);
+      }
+
+      match /ledger/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidLedger(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidLedger(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['cust', 'mod', 'total', 'paid', 'due', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /testDrives/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidTestDrive(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidTestDrive(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['cust', 'phone', 'mod', 'dt', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /expenses/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidExpense(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidExpense(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'amt', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /brokers/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidBroker(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidBroker(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'area', 'cust', 'amt', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /services/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidService(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidService(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['cust', 'phone', 'model', 'date', 'done', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /activities/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidActivity(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidActivity(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'date', 'title', 'sum', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /playbook/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidPlaybook(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidPlaybook(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['q', 'a', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /competitors/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidCompetitor(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidCompetitor(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ourVehId', 'ourVehName', 'compBrand', 'compModel', 'compPrice', 'compEngine', 'compPayload', 'compFuel', 'compWarranty', 'compEmi', 'compWeaknesses', 'ourAdvantage', 'bossSummaryPoint', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /registrations/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidRegistration(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidRegistration(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['cust', 'phone', 'model', 'chassis', 'regNo', 'stage', 'fitnessDue', 'insuranceDue', 'permitDue', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /stationery/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidStationery(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidStationery(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['refNo', 'date', 'recipient', 'department', 'items', 'quotedTotal', 'advanceAmount', 'advanceDate', 'advanceMethod', 'actualTotal', 'discountAmount', 'receiptNo', 'cashMemos', 'receiptMedia', 'managerName', 'status', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /checkins/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidFieldCheckin(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidFieldCheckin(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'checkType', 'time', 'area', 'lat', 'lng', 'hasCoords', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /deliveries/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(itemId)
+          && isValidDeliveryChallan(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(itemId)
+          && isValidDeliveryChallan(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['challanNo', 'date', 'custName', 'custPhone', 'custAddr', 'vehTitle', 'chassisNo', 'engineNo', 'color', 'regNo', 'checklist', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+    }
+
+    match /publicShowrooms/{userId} {
+      allow get: if isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId)
+        && isValidPublicShowroom(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidPublicShowroom(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['company', 'brandMode', 'officerName', 'officerRole', 'phone', 'email', 'address', 'workshop', 'showroomHeadline', 'showroomSubtitle', 'vehicles', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /inquiries/{inquiryId} {
+        allow get: if isOwner(userId) && isValidId(inquiryId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(inquiryId)
+          && isValidShowroomInquiry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/publicShowrooms/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(inquiryId);
+      }
+    }
+  }
+}
